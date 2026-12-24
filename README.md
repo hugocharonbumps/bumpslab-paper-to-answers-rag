@@ -20,10 +20,13 @@ Every extract carries its `[file, page]` reference. Atlas does not promise
 | `atlas_rag.retrieval` | Hybrid search (dense + keyword), rerank, coverage level |
 | `atlas_rag.storage` | Qdrant store and object storage, both tenant-scoped by construction |
 | `atlas_rag.catalog` | Document catalog (SQLAlchemy) |
-| `atlas_rag.mcp` | MCP server: `search_corpus`, `fetch_document`, `list_documents`, `verify_answer` |
+| `atlas_rag.mcp` | MCP server: six read-only tools, four prompts, the operator's house rules |
+| `atlas_rag.evaluation` | Scores the search on your own questions of known answer |
 
 Spreadsheets are indexed as documents: Atlas finds and cites a row or a cell.
-It does not compute over a workbook (no sums, rankings or "all the…" answers).
+It does not compute over a workbook itself. An MCP host can: `fetch_document`
+serves a whole sheet, 300 rows a call, and the host does the sum or the
+ranking on what it has read (see the `compute_over_spreadsheet` prompt).
 
 ## Install
 
@@ -94,6 +97,12 @@ scan, a table the parser rebuilt, a non-PDF file) `boxes` is empty, never
 approximate; when the question shares no word with the extract (another
 language) `quote` is `null` and the boxes cover the whole extract.
 
+**Measure it on your documents.** Write a few questions whose answer you
+know (`questions.example.yaml` shows the format) and run
+`atlas evaluate questions.yaml`: it reports how often the right document and
+the right page come first, and how often the expected value is in the extracts
+returned.
+
 **MCP.** The same corpus, for an AI client, over stdio:
 
 ```bash
@@ -104,6 +113,40 @@ claude mcp add atlas -- docker compose -f /path/to/atlas/docker-compose.yml exec
 
 One process serves one tenant (`ATLAS_TENANT_ID`); tenants never see each
 other's documents.
+
+| Tool | What it returns |
+|---|---|
+| `search_corpus` | The extracts that best answer a question, each under its `[file, page N]` citation. Can be narrowed to one document, one language or one kind of extract (`text`, `table`, `image_page`, `mixed`). |
+| `fetch_document` | The text of a document or of one page, in reading order, 300 extracts a call, with the total and the offset of the next call. |
+| `fetch_page_image` | The image of one page, for the host to read a drawing or a scan itself. |
+| `list_documents` | The catalogue, filtered by name or language. |
+| `corpus_overview` | Documents, pages, extracts, file types, languages, last update. |
+| `verify_answer` | Whether each citation of a drafted answer was really served. |
+
+Four **prompts** carry a method the user picks in their client:
+`answer_with_citations`, `summarize_document`, `compare_documents` and
+`compute_over_spreadsheet`.
+
+**House rules.** A corpus has conventions no model can guess: the unit torques
+are quoted in, what a product family is called, the format answers must take.
+Write them in `rules.md` (copy `rules.example.md`) and the server states them
+to every client at connection, after the citation rule, and again in every
+prompt. They add to the citation rule; they cannot relax it. `HOUSE_RULES_PATH`
+names another file.
+
+## With an AI coding agent
+
+The repository ships four skills for [Claude Code](https://claude.com/claude-code),
+in `.claude/skills/`. Open the folder in Claude Code and type:
+
+| Command | What it does |
+|---|---|
+| `/setup` | Checks Python and uv, has you choose hosted or local models, writes `.env`, runs a first ingestion and search. |
+| `/new-corpus` | Asks what your documents are, states what ingestion will cost before any paid call, ingests, and reports what was indexed. |
+| `/house-rules` | Interviews you about vocabulary, units and answer format, and writes `rules.md`. |
+| `/evaluate` | Helps you write questions of known answer, runs `atlas evaluate`, and explains each miss. |
+
+`CLAUDE.md` holds the rules an agent follows when it changes the code.
 
 ## What is missing
 
