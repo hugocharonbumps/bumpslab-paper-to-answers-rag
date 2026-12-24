@@ -8,21 +8,29 @@ so no method can reach another tenant's rows.
 from __future__ import annotations
 
 import math
+from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import PurePath
 from typing import TYPE_CHECKING, Any, cast
 
 import sqlalchemy as sa
 
 from atlas_rag.catalog.identity import document_id as compute_document_id
 from atlas_rag.catalog.identity import path_to_slug
-from atlas_rag.catalog.models import DocumentFilters, DocumentOut, PaginatedDocuments
+from atlas_rag.catalog.models import (
+    CorpusOverview,
+    DocumentFilters,
+    DocumentOut,
+    PaginatedDocuments,
+)
 from atlas_rag.catalog.schema import documents_table
 from atlas_rag.catalog.search import build_search_blob, escape_like
 from atlas_rag.catalog.states import DocumentStatus
 
 if TYPE_CHECKING:
     import uuid
+    from collections.abc import Iterable
 
     from sqlalchemy import CursorResult
     from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -160,6 +168,35 @@ class DocumentCatalogStore:
             page=page,
             page_size=page_size,
             pages=math.ceil(total / page_size) if page_size else 0,
+        )
+
+    async def overview(self) -> CorpusOverview:
+        """Count this tenant's documents, pages and extracts, by status, language and type."""
+        table = documents_table
+        async with self._session_factory() as session:
+            rows = (
+                await session.execute(
+                    sa.select(
+                        table.c.filename,
+                        table.c.language,
+                        table.c.status,
+                        table.c.page_count,
+                        table.c.chunk_count,
+                        table.c.updated_at,
+                    ).where(self._mine())
+                )
+            ).all()
+        updates = [row.updated_at for row in rows if row.updated_at is not None]
+        return CorpusOverview(
+            documents=len(rows),
+            pages=sum(row.page_count or 0 for row in rows),
+            extracts=sum(row.chunk_count or 0 for row in rows),
+            by_status=_counted(str(row.status) for row in rows),
+            by_language=_counted(row.language or "unknown" for row in rows),
+            by_file_type=_counted(
+                PurePath(row.filename).suffix.lstrip(".").lower() or "none" for row in rows
+            ),
+            last_updated_at=max(updates) if updates else None,
         )
 
     async def _one(self, condition: sa.ColumnElement[bool]) -> sa.RowMapping | None:
@@ -304,6 +341,12 @@ class DocumentCatalogStore:
             )
             await session.commit()
         return bool(cast("CursorResult[Any]", result).rowcount)
+
+
+def _counted(values: Iterable[str]) -> dict[str, int]:
+    """Occurrences of each value, the most frequent first, then by name."""
+    counts = Counter(values)
+    return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
 
 
 def _upsert_statement(dialect: str, values: dict[str, Any]) -> Any:

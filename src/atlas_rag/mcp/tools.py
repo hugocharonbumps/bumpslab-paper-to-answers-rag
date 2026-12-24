@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import io
+import re
 from typing import TYPE_CHECKING, Any
 
 import mcp_types as types
@@ -36,12 +37,18 @@ logger = get_logger(__name__)
 TOOL_SEARCH_CORPUS = "search_corpus"
 TOOL_FETCH_DOCUMENT = "fetch_document"
 TOOL_LIST_DOCUMENTS = "list_documents"
+TOOL_FETCH_PAGE_IMAGE = "fetch_page_image"
+TOOL_CORPUS_OVERVIEW = "corpus_overview"
 
 DEFAULT_SEARCH_TOP_K = 8
 MAX_SEARCH_TOP_K = 20
-#: Extracts read for one ``fetch_document`` call. A longer document is
-#: truncated and the result says so.
-FETCH_DOCUMENT_CHUNK_CAP = 300
+#: Extracts returned by one ``fetch_document`` call. A longer document is
+#: read in several calls, with ``offset``.
+FETCH_DOCUMENT_PAGE_SIZE = 300
+#: Extracts of one document read from the index to order and count them.
+FETCH_DOCUMENT_SCAN_CAP = 100_000
+#: The kinds of extract ``search_corpus`` can be restricted to.
+CONTENT_TYPES = ("text", "table", "image_page", "mixed")
 DEFAULT_LIST_PAGE_SIZE = 25
 MAX_LIST_PAGE_SIZE = 100
 #: A page image heavier than this as PNG is sent as JPEG instead.
@@ -54,14 +61,32 @@ SEARCH_CORPUS_DESCRIPTION = (
     "any question about what the documents say (a dimension, a rating, a part number, "
     "a procedure) instead of answering from memory. Each extract comes under its "
     "source, written [file, page N]: quote that literal unchanged for every fact you "
-    "state."
+    "state. Give `doc_slug` to search inside one document, `language` or "
+    "`content_type` to narrow the search. A search returns a handful of extracts: "
+    "never compute a total from it, read the document with fetch_document instead."
 )
 
 FETCH_DOCUMENT_DESCRIPTION = (
     "Return the text of one document of the corpus, or of a single page when `page` "
     "is given, rebuilt from its indexed extracts. Get `doc_slug` from search_corpus "
     "or list_documents. Use it when you need the full context of a document you "
-    "have already identified, rather than searching for it piece by piece."
+    "have already identified, rather than searching for it piece by piece. A long "
+    f"document comes {FETCH_DOCUMENT_PAGE_SIZE} extracts at a time: the result gives the total "
+    "and the `offset` of the next call. Read every part before computing a sum, a "
+    "count or a ranking over a spreadsheet."
+)
+
+FETCH_PAGE_IMAGE_DESCRIPTION = (
+    "Return the image of one page of a document, as it was rendered at ingestion. "
+    "Use it to read a drawing, a wiring diagram, a chart or a scanned page yourself "
+    "when the text of an extract is not enough. Get `doc_slug` and `page` from a "
+    "citation returned by search_corpus or fetch_document."
+)
+
+CORPUS_OVERVIEW_DESCRIPTION = (
+    "Describe the corpus in counts: documents, pages, extracts, languages, file "
+    "types and the date of the last update. Use it once, to know what you can "
+    "search, before listing or searching."
 )
 
 LIST_DOCUMENTS_DESCRIPTION = (
@@ -80,6 +105,22 @@ SEARCH_CORPUS_SCHEMA: dict[str, Any] = {
             "minimum": 1,
             "maximum": MAX_SEARCH_TOP_K,
         },
+        "doc_slug": {
+            "type": "string",
+            "description": "Search inside this document only (from list_documents).",
+        },
+        "language": {
+            "type": "string",
+            "description": "Keep extracts in this language only (for example fr, de, en).",
+        },
+        "content_type": {
+            "type": "string",
+            "enum": list(CONTENT_TYPES),
+            "description": (
+                "Keep one kind of extract only: text, table, image_page (a drawing or "
+                "a scanned page) or mixed (text with a figure)."
+            ),
+        },
     },
     "required": ["query"],
     "additionalProperties": False,
@@ -97,8 +138,38 @@ FETCH_DOCUMENT_SCHEMA: dict[str, Any] = {
             "description": "Return this page only (all pages when omitted).",
             "minimum": 1,
         },
+        "offset": {
+            "type": "integer",
+            "description": "Extracts to skip, in reading order (default 0).",
+            "minimum": 0,
+        },
+        "limit": {
+            "type": "integer",
+            "description": f"Most extracts to return (default {FETCH_DOCUMENT_PAGE_SIZE}).",
+            "minimum": 1,
+            "maximum": FETCH_DOCUMENT_PAGE_SIZE,
+        },
     },
     "required": ["doc_slug"],
+    "additionalProperties": False,
+}
+
+FETCH_PAGE_IMAGE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "doc_slug": {
+            "type": "string",
+            "description": "The document identifier, from search_corpus or list_documents.",
+        },
+        "page": {"type": "integer", "description": "The page number, from 1.", "minimum": 1},
+    },
+    "required": ["doc_slug", "page"],
+    "additionalProperties": False,
+}
+
+CORPUS_OVERVIEW_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {},
     "additionalProperties": False,
 }
 
@@ -143,6 +214,19 @@ def _hit_page(hit: SearchHit) -> int:
         return 1
 
 
+_CHUNK_INDEX = re.compile(r"-c(\d+)$")
+
+
+def reading_order(hit: SearchHit) -> tuple[int, int, str]:
+    """Sort key that puts the extracts of a document back in reading order.
+
+    The index of an extract ends its identifier (``…-c0012``). It is compared
+    as a number: as text, extract 1000 would come before extract 999.
+    """
+    match = _CHUNK_INDEX.search(hit.chunk_id)
+    return (_hit_page(hit), int(match.group(1)) if match else 0, hit.chunk_id)
+
+
 async def search_corpus(
     arguments: dict[str, Any],
     ctx: TenantContext,
@@ -166,6 +250,21 @@ async def search_corpus(
     if not isinstance(top_k, int) or not (1 <= top_k <= MAX_SEARCH_TOP_K):
         return _error(f"'top_k' must be an integer between 1 and {MAX_SEARCH_TOP_K}.")
 
+    filters: dict[str, Any] = {}
+    doc_slug = str(arguments.get("doc_slug") or "").strip()
+    if doc_slug:
+        if await ctx.catalog.get_document(doc_slug) is None:
+            return _error(f"No document '{doc_slug}' in this corpus.")
+        filters["doc_slug"] = doc_slug
+    language = str(arguments.get("language") or "").strip().lower()
+    if language:
+        filters["language"] = language
+    content_type = arguments.get("content_type")
+    if content_type:
+        if content_type not in CONTENT_TYPES:
+            return _error(f"'content_type' must be one of: {', '.join(CONTENT_TYPES)}.")
+        filters["chunk_type"] = content_type
+
     result = await asyncio.to_thread(
         retrieve,
         query,
@@ -174,12 +273,14 @@ async def search_corpus(
         sparse_encoder=sparse_encoder,
         use_rerank=settings.rerank_provider != "none",
         top_n=top_k,
+        filters=filters,
     )
     hits = result.hits
     if not hits:
-        return types.CallToolResult(
-            content=[types.TextContent(type="text", text="No relevant extract found.")]
-        )
+        message = "No relevant extract found."
+        if filters:
+            message += " The search was restricted: try again without the filters."
+        return types.CallToolResult(content=[types.TextContent(type="text", text=message)])
 
     images = await page_images_for(hits, ctx, settings)
     content: list[
@@ -289,13 +390,24 @@ def load_page_image(key: str, ctx: TenantContext, settings: Settings) -> types.I
 
 
 async def fetch_document(arguments: dict[str, Any], ctx: TenantContext) -> types.CallToolResult:
-    """Return a document's text, or one page of it, from its indexed extracts."""
+    """Return a document's text, or one page of it, from its indexed extracts.
+
+    Extracts are served in reading order, ``limit`` at a time from ``offset``.
+    The result states how many the document has and where the next call starts,
+    so a host can read a long spreadsheet to the end before computing over it.
+    """
     doc_slug = str(arguments.get("doc_slug", "")).strip()
     if not doc_slug:
         return _error("'doc_slug' is required.")
     page = arguments.get("page")
     if page is not None and (not isinstance(page, int) or page < 1):
         return _error("'page' must be an integer of at least 1.")
+    offset = arguments.get("offset") or 0
+    if not isinstance(offset, int) or offset < 0:
+        return _error("'offset' must be an integer of at least 0.")
+    limit = arguments.get("limit") or FETCH_DOCUMENT_PAGE_SIZE
+    if not isinstance(limit, int) or not (1 <= limit <= FETCH_DOCUMENT_PAGE_SIZE):
+        return _error(f"'limit' must be an integer between 1 and {FETCH_DOCUMENT_PAGE_SIZE}.")
 
     document = await ctx.catalog.get_document(doc_slug)
     if document is None:
@@ -304,12 +416,16 @@ async def fetch_document(arguments: dict[str, Any], ctx: TenantContext) -> types
     filters: dict[str, Any] = {"doc_slug": doc_slug}
     if page is not None:
         filters["page_number"] = page
-    hits = await asyncio.to_thread(ctx.store.scroll, filters, FETCH_DOCUMENT_CHUNK_CAP)
-    if not hits:
-        scope = f"page {page}" if page is not None else "this document"
+    found = await asyncio.to_thread(ctx.store.scroll_all, filters, FETCH_DOCUMENT_SCAN_CAP)
+    scope = f"page {page}" if page is not None else "this document"
+    if not found:
         return _error(f"'{doc_slug}' is in the catalogue but nothing is indexed for {scope}.")
+    total = len(found)
+    if offset >= total:
+        return _error(f"'offset' is {offset} but {scope} has {total} extract(s).")
 
-    hits = sorted(hits, key=lambda hit: hit.chunk_id)
+    hits = sorted(found, key=reading_order)[offset : offset + limit]
+    next_offset = offset + len(hits) if offset + len(hits) < total else None
     blocks = [
         types.TextContent(
             type="text",
@@ -321,18 +437,91 @@ async def fetch_document(arguments: dict[str, Any], ctx: TenantContext) -> types
         )
         for hit in hits
     ]
-    truncated = len(hits) >= FETCH_DOCUMENT_CHUNK_CAP
-    header = f"{document.title} ({document.filename}), {len(hits)} extract(s)."
-    if truncated:
-        header += f" Truncated at {FETCH_DOCUMENT_CHUNK_CAP} extracts: give 'page' to read a part."
+    header = (
+        f"{document.title} ({document.filename}), "
+        f"extracts {offset + 1} to {offset + len(hits)} of {total}."
+    )
+    if next_offset is not None:
+        header += f" Not the whole of it: call again with offset={next_offset} to read on."
+    if total >= FETCH_DOCUMENT_SCAN_CAP:
+        header += f" Only the first {FETCH_DOCUMENT_SCAN_CAP} extracts were counted."
     return types.CallToolResult(
         content=[types.TextContent(type="text", text=header), *blocks],
         structured_content={
             "doc_slug": doc_slug,
             "resource_uri": build_resource_uri(doc_slug, page),
             "chunk_count": len(hits),
-            "truncated": truncated,
+            "total": total,
+            "offset": offset,
+            "next_offset": next_offset,
+            "truncated": next_offset is not None,
         },
+    )
+
+
+async def fetch_page_image(
+    arguments: dict[str, Any], ctx: TenantContext, *, settings: Settings
+) -> types.CallToolResult:
+    """Return the stored image of one page, under its citation."""
+    doc_slug = str(arguments.get("doc_slug", "")).strip()
+    if not doc_slug:
+        return _error("'doc_slug' is required.")
+    page = arguments.get("page")
+    if not isinstance(page, int) or page < 1:
+        return _error("'page' must be an integer of at least 1.")
+    if ctx.storage is None or not settings.mcp_return_page_images:
+        return _error("Page images are not served by this server.")
+
+    document = await ctx.catalog.get_document(doc_slug)
+    if document is None:
+        return _error(f"No document '{doc_slug}' in this corpus.")
+
+    hits = await asyncio.to_thread(
+        ctx.store.scroll, {"doc_slug": doc_slug, "page_number": page}, FETCH_DOCUMENT_PAGE_SIZE
+    )
+    key = next((str(hit.payload["image_key"]) for hit in hits if hit.payload.get("image_key")), "")
+    image = await asyncio.to_thread(load_page_image, key, ctx, settings) if key else None
+    if image is None:
+        return _error(f"No image is stored for page {page} of '{doc_slug}'.")
+
+    filename = str(hits[0].payload.get("document_filename") or document.filename)
+    return types.CallToolResult(
+        content=[
+            types.TextContent(type="text", text=source_block(filename, page, "(page image)")),
+            image,
+        ],
+        structured_content={
+            "doc_slug": doc_slug,
+            "page": page,
+            "resource_uri": build_resource_uri(doc_slug, page),
+        },
+    )
+
+
+async def corpus_overview(_arguments: dict[str, Any], ctx: TenantContext) -> types.CallToolResult:
+    """Describe the tenant's corpus in counts."""
+    overview = await ctx.catalog.overview()
+    if not overview.documents:
+        return types.CallToolResult(
+            content=[types.TextContent(type="text", text="The corpus is empty.")],
+            structured_content=overview.model_dump(mode="json"),
+        )
+
+    def listed(counts: dict[str, int]) -> str:
+        return ", ".join(f"{name} {count}" for name, count in counts.items())
+
+    lines = [
+        f"{overview.documents} document(s), {overview.pages} page(s), "
+        f"{overview.extracts} extract(s).",
+        f"File types: {listed(overview.by_file_type)}.",
+        f"Languages: {listed(overview.by_language)}.",
+        f"Status: {listed(overview.by_status)}.",
+    ]
+    if overview.last_updated_at is not None:
+        lines.append(f"Last update: {overview.last_updated_at.date().isoformat()}.")
+    return types.CallToolResult(
+        content=[types.TextContent(type="text", text="\n".join(lines))],
+        structured_content=overview.model_dump(mode="json"),
     )
 
 

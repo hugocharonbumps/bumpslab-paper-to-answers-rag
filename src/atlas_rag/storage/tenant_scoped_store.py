@@ -158,6 +158,12 @@ class TenantScopedStore:
         """
         return self._store.scroll(filters=self._scoped(filters), limit=limit)
 
+    def scroll_all(
+        self, filters: dict[str, Any] | None = None, max_points: int = 100_000
+    ) -> list[SearchHit]:
+        """Return every point matching ``filters`` within this tenant, unranked."""
+        return self._store.scroll_all(filters=self._scoped(filters), max_points=max_points)
+
     # --- Internals ---
 
     def _scoped(self, filters: dict[str, Any] | None) -> dict[str, Any]:

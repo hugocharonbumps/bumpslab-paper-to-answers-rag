@@ -57,14 +57,23 @@ by passing a different argument.
 
 | Interface | Module | |
 |---|---|---|
-| Command line | `atlas_rag.__main__` | `atlas ingest`, `atlas sync`, `atlas search`, `atlas serve` |
+| Command line | `atlas_rag.__main__` | `atlas ingest`, `atlas sync`, `atlas search`, `atlas evaluate`, `atlas serve` |
 | HTTP API | `atlas_rag.api` | Documents and search, behind a bearer key |
-| MCP server | `atlas_rag.mcp` | `search_corpus`, `fetch_document`, `list_documents`, `verify_answer`, over stdio |
+| MCP server | `atlas_rag.mcp` | `search_corpus`, `fetch_document`, `fetch_page_image`, `list_documents`, `corpus_overview`, `verify_answer`, and four prompts, over stdio |
 
 The MCP server never writes the answer. It returns extracts, each with its
 `[file, page N]` citation, and `verify_answer` checks that the citations of a
 drafted answer match extracts served in the same session
 (`mcp.citation_registry`).
+
+A search returns a handful of extracts, so nothing is computed from it. A host
+that needs every row of a spreadsheet reads it with `fetch_document`, which
+serves the extracts in reading order with an offset, and computes on its side.
+
+The instructions stated at connection are the citation rule followed by the
+operator's house rules (`mcp.house_rules`), read once at start from
+`HOUSE_RULES_PATH`. The prompts (`mcp.prompts`) repeat them, because a host may
+drop the instructions during a long conversation.
 
 ## Models
 
