@@ -125,6 +125,9 @@ class Settings(BaseSettings):
     mcp_max_page_images: int = 3
     #: Longest side of an attached image, in pixels.
     mcp_page_image_max_px: int = 1568
+    #: A text file of rules the operator adds to the server instructions
+    #: (vocabulary, units, answer format). Ignored when the file is absent.
+    house_rules_path: str = "rules.md"
 
     @property
     def qdrant_is_embedded(self) -> bool:

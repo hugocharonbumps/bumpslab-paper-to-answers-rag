@@ -23,6 +23,10 @@ htmlcov/
 .env*
 !env.example
 
+# Your corpus's own files; the `.example` versions are tracked.
+/rules.md
+/questions.yaml
+
 # Local data written by `atlas ingest` and `atlas serve`.
 atlas_data/
 qdrant_data/

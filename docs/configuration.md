@@ -104,6 +104,7 @@ means ingesting again.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `MCP_RETURN_PAGE_IMAGES` | `true` | Attach the page image of a hit to `search_corpus` results. |
+| `MCP_RETURN_PAGE_IMAGES` | `true` | Attach the page image of a hit to `search_corpus` results, and serve `fetch_page_image`. |
 | `MCP_MAX_PAGE_IMAGES` | `3` | Most images attached to one result. |
 | `MCP_PAGE_IMAGE_MAX_PX` | `1568` | Longest side of an attached image, in pixels. |
+| `HOUSE_RULES_PATH` | `rules.md` | Text file of the operator's rules, stated to every MCP client after the citation rule. Relative to the directory the server starts in. Ignored when absent; cut at 4,000 characters. |

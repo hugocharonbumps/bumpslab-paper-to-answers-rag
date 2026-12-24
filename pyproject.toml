@@ -12,7 +12,6 @@ dependencies = [
     # Config and models
     "pydantic>=2.9.0",
     "pydantic-settings>=2.6.0",
-
     # Document parsing
     "docling>=2.10.0",
     "easyocr>=1.7.0",
@@ -24,7 +23,6 @@ dependencies = [
     "pillow>=11.0.0",
     "lingua-language-detector>=2.0.2",
     "openpyxl>=3.1.0",
-
     # Chunking
     "llama-index-core>=0.12.0",
     # Transitive through llama-index-core, pinned on purpose: nltk 3.10 refuses
@@ -33,31 +31,27 @@ dependencies = [
     # Goes away with the llama-index dependency itself.
     "nltk>=3.9,<3.10",
     "tiktoken>=0.8.0",
-
     # Embeddings, rerank, vision (hosted providers)
     "cohere>=5.13.0",
     "anthropic>=0.40.0",
     "httpx>=0.28.0",
     "tenacity>=9.0.0",
-
     # Vector store
     "qdrant-client>=1.12.0",
-
     # Document catalog (SQLite by default, Postgres via the `postgres` extra)
     "sqlalchemy>=2.0.36",
     "aiosqlite>=0.20.0",
-
     # MCP server
     "mcp>=2.2.0",
-
     # HTTP API. starlette and uvicorn already come with mcp; declared because
     # the API imports them directly.
     "starlette>=0.40.0",
     "uvicorn>=0.30.0",
     "python-multipart>=0.0.9",
-
     # Logging
     "structlog>=24.4.0",
+    # Questions files of `atlas evaluate`
+    "pyyaml>=6.0",
 ]
 
 [project.scripts]
@@ -76,8 +70,7 @@ dev = [
     "pytest>=8.3.0",
     "pytest-asyncio>=0.24.0",
     "python-docx>=1.1.0",
-    # bench/tools
-    "pyyaml>=6.0",
+    "types-pyyaml>=6.0.12.20261223",
 ]
 
 [build-system]

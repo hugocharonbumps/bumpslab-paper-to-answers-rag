@@ -3,6 +3,7 @@
 atlas ingest ./documents            a file or a folder (recursive)
 atlas sync ./documents [--prune]    same, and report or drop what left the folder
 atlas search "M8 tightening torque"
+atlas evaluate questions.yaml       score the search on questions of known answer
 atlas serve --port 8000
 """
 
@@ -101,6 +102,41 @@ async def _search(query: str, tenant: str | None, top_n: int | None, as_json: bo
     return 0
 
 
+async def _evaluate(path: Path, tenant: str | None, top_n: int, as_json: bool) -> int:
+    """Search every question of ``path`` and report where the answers rank."""
+    from atlas_rag.evaluation import QuestionFileError, load_questions, score_question, summarize
+
+    try:
+        questions = load_questions(path)
+    except (OSError, QuestionFileError, ValueError) as exc:
+        print(f"cannot read the questions: {exc}", file=sys.stderr)
+        return 2
+    ws = await open_workspace(get_settings(), tenant_id=tenant)
+    try:
+        scores = []
+        for question in questions:
+            result = await asyncio.to_thread(
+                search, question.question, ws, top_n=top_n, locate=False
+            )
+            scores.append(score_question(question, result["hits"]))
+    finally:
+        await ws.close()
+    summary = summarize(scores, top_n)
+    if as_json:
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
+    for name, label in (
+        ("document_at_1", "right document first"),
+        ("page_at_1", "right page first"),
+        ("page_in_top", f"right page in the top {top_n}"),
+        ("value_in_top", f"answer value in the top {top_n}"),
+    ):
+        print(f"{label}: {summary[name]['found']}/{summary[name]['of']}")
+    for miss in summary["missed"]:
+        print(f"  missed {miss['id']} ({', '.join(miss['missing'])}): {miss['question']}")
+    return 0
+
+
 def is_loopback(host: str) -> bool:
     """Whether ``host`` only accepts connections from this machine."""
     if host == "localhost":
@@ -147,6 +183,10 @@ def main(argv: list[str] | None = None) -> int:
     find.add_argument("query", help="the question, in any language")
     find.add_argument("--top", type=int, default=None, help="number of extracts returned")
     find.add_argument("--json", action="store_true", help="print the full result as JSON")
+    evaluate = commands.add_parser("evaluate", help="score the search on a questions file")
+    evaluate.add_argument("questions", type=Path, help="YAML or JSON file of questions")
+    evaluate.add_argument("--top", type=int, default=7, help="extracts searched per question")
+    evaluate.add_argument("--json", action="store_true", help="print the summary as JSON")
     serve = commands.add_parser("serve", help="serve the HTTP API")
     serve.add_argument("--host", default="127.0.0.1", help="address to listen on")
     serve.add_argument("--port", type=int, default=8000, help="port to listen on")
@@ -162,6 +202,8 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_ingest([args.folder], args.tenant, prune=args.prune))
     if args.command == "search":
         return asyncio.run(_search(args.query, args.tenant, args.top, args.json))
+    if args.command == "evaluate":
+        return asyncio.run(_evaluate(args.questions, args.tenant, args.top, args.json))
     return _serve(args.host, args.port, args.tenant)
 
 

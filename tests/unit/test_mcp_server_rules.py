@@ -26,12 +26,14 @@ def _result(*texts: str, is_error: bool = False) -> types.CallToolResult:
     )
 
 
-def test_the_server_exposes_four_read_only_tools() -> None:
+def test_every_tool_is_read_only() -> None:
     definitions = tool_definitions()
     assert [tool.name for tool in definitions] == [
         tools.TOOL_SEARCH_CORPUS,
         tools.TOOL_FETCH_DOCUMENT,
+        tools.TOOL_FETCH_PAGE_IMAGE,
         tools.TOOL_LIST_DOCUMENTS,
+        tools.TOOL_CORPUS_OVERVIEW,
         verify.TOOL_VERIFY_ANSWER,
     ]
     for tool in definitions:

@@ -37,6 +37,22 @@ class PaginatedDocuments(BaseModel):
     pages: int = Field(..., ge=0)
 
 
+class CorpusOverview(BaseModel):
+    """What a corpus holds, in counts."""
+
+    documents: int = Field(..., ge=0)
+    pages: int = Field(..., ge=0, description="Pages of the documents whose count is known.")
+    extracts: int = Field(..., ge=0, description="Extracts indexed.")
+    by_status: dict[str, int] = Field(default_factory=dict)
+    by_language: dict[str, int] = Field(
+        default_factory=dict, description="Documents per language; 'unknown' when not detected."
+    )
+    by_file_type: dict[str, int] = Field(
+        default_factory=dict, description="Documents per file extension, lower case."
+    )
+    last_updated_at: datetime | None = None
+
+
 class DocumentFilters(BaseModel):
     """Conditions a listing can be restricted by. ``None`` means no condition."""
 

@@ -1,0 +1,28 @@
+# Questions of known answer, for `atlas evaluate`. Copy to questions.yaml.
+#
+# Ten to thirty real questions from the people who use the documents are worth
+# more than a hundred invented ones. For each, open the document and note where
+# the answer is.
+#
+#   document       the slug shown by `atlas search --json`, or the file name
+#   pages          the page(s) that hold the answer (a spreadsheet tab is a page)
+#   answer_values  what the extracts must contain, as written in the document
+#
+# Each of the three is optional: what is not given is not scored.
+
+- id: q1
+  question: "What is the rated current of the K3 contactor?"
+  document: wiring-cabinet-a.pdf
+  pages: [4]
+  answer_values: ["32 A"]
+
+- id: q2
+  question: "Quel est le couple de serrage des vis M8 du carter ?"
+  document: manuel-entretien-pompe.pdf
+  pages: [12]
+  answer_values: ["25 N·m"]
+
+- id: q3
+  question: "Unit price of part VX-3001?"
+  document: price-list-2026.xlsx
+  answer_values: ["VX-3001", "148.50"]
