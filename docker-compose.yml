@@ -1,0 +1,35 @@
+# One command: `cp env.example .env`, fill it in, then `docker compose up -d`.
+# The API answers on http://127.0.0.1:8000 — see README, "Install".
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.17.0
+    restart: unless-stopped
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  atlas:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - qdrant
+    env_file: .env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      # The container listens on every interface, so the key is not optional.
+      ATLAS_API_KEY: ${ATLAS_API_KEY:?set ATLAS_API_KEY in .env}
+    ports:
+      # Reachable from this machine only. To expose it, put a TLS reverse proxy
+      # in front rather than widening this binding.
+      - "127.0.0.1:${ATLAS_PORT:-8000}:8000"
+    volumes:
+      - atlas_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  qdrant_data:
+  atlas_data:

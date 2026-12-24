@@ -1,0 +1,1288 @@
+- id: hawe-d7150-fr
+  file: hawe-d7150-fr.pdf
+  url: https://downloads.hawe.com/7/1/D7150-fr.pdf
+  sha256: 6cc58ec5168a19d4c64960c9dc22e999f902d88f896fefbb5d089f651b64a6fa
+  publisher: HAWE Hydraulik
+  title: D 7150 — Valve de commutation modèle CR avec pré-décompression automatique
+  language: fr
+  kind: datasheet
+  pages: 4
+  has_text_layer: true
+  chars_per_page_median: 1915
+  pages_without_text: 0
+  notes: Fiche hydraulique courte en français, tableaux de codification
+- id: hawe-d7722-de
+  file: hawe-d7722-de.pdf
+  url: https://downloads.hawe.com/7/7/D7722-de.pdf
+  sha256: b197f6e73a95afdb614e140b25a6fcf6f813960572169b98676bf54a89d7d68c
+  publisher: HAWE Hydraulik
+  title: D 7722 — Druckbegrenzungsventile Typ SVP 6 und SVP..30(34)
+  language: de
+  kind: datasheet
+  pages: 4
+  has_text_layer: true
+  chars_per_page_median: 2176
+  pages_without_text: 0
+  notes: Kurzes Hydraulik-Datenblatt mit Kenngrößentabellen
+- id: hawe-d7647-fr
+  file: hawe-d7647-fr.pdf
+  url: https://downloads.hawe.com/7/6/D7647-fr.pdf
+  sha256: 4bfa85784860dc8b066556dd80250c61330db867b5b971cbb2c734737490398b
+  publisher: HAWE Hydraulik
+  title: D 7647 — Distributeurs à clapets 4/3 et 3/3 modèle VH(R) et VHP à commande manuelle
+  language: fr
+  kind: datasheet
+  pages: 6
+  has_text_layer: true
+  chars_per_page_median: 1613
+  pages_without_text: 0
+  notes: Fiche hydraulique en français avec tableaux et cotes
+- id: hawe-d7813-en
+  file: hawe-d7813-en.pdf
+  url: https://downloads.hawe.com/7/8/D7813-en.pdf
+  sha256: d88def5edd0bab175e3fff1219858f04d3ab4139382430a9b8dab4f27d57cc88
+  publisher: HAWE Hydraulik
+  title: D 7813 — Solenoid plug with economy circuit type MSD 4 P53 / MSD 4 P63
+  language: en
+  kind: datasheet
+  pages: 2
+  has_text_layer: true
+  chars_per_page_median: 2215
+  pages_without_text: 0
+  notes: Two-page hydraulic component datasheet
+- id: hawe-d7450-de-scan
+  file: hawe-d7450-de-scan.pdf
+  url: https://downloads.hawe.com/7/4/D7450-de.pdf
+  sha256: 5a03f9652eb1cf215423f3b4614decdf066e59cd84facb32a9a56f060e709b87
+  publisher: HAWE Hydraulik
+  title: D 7450 — Wegeschieber Typ SW 1, SWR 1 und SWP 1 (Dezember 1991)
+  language: de
+  kind: scan
+  pages: 14
+  has_text_layer: false
+  chars_per_page_median: 0
+  pages_without_text: 14
+  notes: Eingescanntes Schreibmaschinen-Datenblatt von 1981 ohne Textebene
+- id: hawe-d7451-fr-scan
+  file: hawe-d7451-fr-scan.pdf
+  url: https://downloads.hawe.com/7/4/D7451-fr.pdf
+  sha256: 13d5d9f5ed7e92a476283d14257c07c4716a942d60110fbe3fdbf31983f3ee49
+  publisher: HAWE Hydraulik
+  title: D 7451 — Distributeurs à tiroir Type SW 2 à commande électro-magnétique directe (juin 1995)
+  language: fr
+  kind: scan
+  pages: 10
+  has_text_layer: false
+  chars_per_page_median: 0
+  pages_without_text: 10
+  notes: Fiche technique ancienne numérisée, sans couche texte, en français
+- id: finder-s40-fr
+  file: finder-s40-fr.pdf
+  url: https://cdn.findernet.com/app/uploads/S40FR.pdf
+  sha256: 2ac73e05f30586cce3e2b34d031e815edd6d05c88ddbbe9aefadd1feddd8ed79
+  publisher: Finder
+  title: Série 40 — Relais miniatures pour circuit imprimé 8 - 10 - 12 - 16 A
+  language: fr
+  kind: datasheet
+  pages: 16
+  has_text_layer: true
+  chars_per_page_median: 1562
+  pages_without_text: 0
+  notes: Catalogue relais en français, tableaux denses
+- id: finder-s22-fr
+  file: finder-s22-fr.pdf
+  url: https://cdn.findernet.com/app/uploads/S22FR.pdf
+  sha256: 9981db3882171196e9d4264d7e1bbf7e05cd79fa556b9ce988eb670673223f54
+  publisher: Finder
+  title: Série 22 — Contacteurs modulaires 25 - 32 - 40 - 63 A
+  language: fr
+  kind: datasheet
+  pages: 18
+  has_text_layer: true
+  chars_per_page_median: 1267
+  pages_without_text: 1
+  notes: Catalogue contacteurs modulaires en français
+- id: finder-s80-de
+  file: finder-s80-de.pdf
+  url: https://cdn.findernet.com/app/uploads/S80DE.pdf
+  sha256: 7ed1acb313f392e5bcbd072f26a09e3403de75ba8de739744114b3d064c7fff2
+  publisher: Finder
+  title: Serie 80 — Zeitrelais 1 - 6 - 8 - 16 A
+  language: de
+  kind: datasheet
+  pages: 12
+  has_text_layer: true
+  chars_per_page_median: 2210
+  pages_without_text: 1
+  notes: Katalogauszug Zeitrelais auf Deutsch
+- id: finder-s55-en
+  file: finder-s55-en.pdf
+  url: https://cdn.findernet.com/app/uploads/S55EN.pdf
+  sha256: f0439ee75854afbef917fa9c4b2fefe870ff0ec31fc1440ec2876a0ff5a3e5f6
+  publisher: Finder
+  title: 55 Series — General purpose relays 7 - 10 A
+  language: en
+  kind: datasheet
+  pages: 18
+  has_text_layer: true
+  chars_per_page_median: 1991
+  pages_without_text: 1
+  notes: Relay catalogue extract with ordering tables
+- id: finder-s60-en
+  file: finder-s60-en.pdf
+  url: https://cdn.findernet.com/app/uploads/S60EN.pdf
+  sha256: d59f67469871b3f856805168647278fb8f69205f2bf192ad376cfe29e16e4025
+  publisher: Finder
+  title: 60 Series — General purpose relays 6 - 10 A
+  language: en
+  kind: datasheet
+  pages: 16
+  has_text_layer: true
+  chars_per_page_median: 1476
+  pages_without_text: 1
+  notes: Relay catalogue extract with contact specification tables
+- id: meanwell-lrs-350
+  file: meanwell-lrs-350.pdf
+  url: https://www.meanwell.com/Upload/PDF/LRS-350/LRS-350-SPEC.PDF
+  sha256: ac3e7b8d27dcd72277b6bdbb208586a2343a635edf1ff578fffd131a31713f6f
+  publisher: MEAN WELL
+  title: LRS-350 series — 350W Single Output Switching Power Supply (specification)
+  language: en
+  kind: datasheet
+  pages: 4
+  has_text_layer: true
+  chars_per_page_median: 1324
+  pages_without_text: 0
+  notes: Power supply specification sheet, one dense table per model
+- id: meanwell-hdr-15
+  file: meanwell-hdr-15.pdf
+  url: https://www.meanwell.com/Upload/PDF/HDR-15/HDR-15-SPEC.PDF
+  sha256: 1e5cc1036b09bd1d4424d08b11a44856e544cb2a4c43e3d3aa9269c3093d87ea
+  publisher: MEAN WELL
+  title: HDR-15 series — 15W Ultra Slim Step Shape DIN Rail power supply (specification)
+  language: en
+  kind: datasheet
+  pages: 4
+  has_text_layer: true
+  chars_per_page_median: 1257
+  pages_without_text: 0
+  notes: DIN-rail power supply specification sheet
+- id: meanwell-ndr-240
+  file: meanwell-ndr-240.pdf
+  url: https://www.meanwell.com/Upload/PDF/NDR-240/NDR-240-SPEC.PDF
+  sha256: 56d29bcc7183c459c5843f3dfb98834ac28ae1e9b7644f163151400a156bc64f
+  publisher: MEAN WELL
+  title: NDR-240 series — 240W Single Output Industrial DIN Rail power supply (specification)
+  language: en
+  kind: datasheet
+  pages: 5
+  has_text_layer: true
+  chars_per_page_median: 718
+  pages_without_text: 0
+  notes: DIN-rail power supply specification sheet
+- id: meanwell-sdr-120
+  file: meanwell-sdr-120.pdf
+  url: https://www.meanwell.com/Upload/PDF/SDR-120/SDR-120-SPEC.PDF
+  sha256: 37b570dbd4313e83eeee9e851378ee461f0190b5485e02eb58d8930274ab0716
+  publisher: MEAN WELL
+  title: SDR-120 series — 120W Single Output Industrial DIN Rail with PFC (specification)
+  language: en
+  kind: datasheet
+  pages: 4
+  has_text_layer: true
+  chars_per_page_median: 759
+  pages_without_text: 0
+  notes: DIN-rail power supply specification sheet
+- id: lapp-t12-de
+  file: lapp-t12-de.pdf
+  url: https://contentmedia.lappcdn.com/e/lapp/fuk2Jf1cPlV6EesaZZFavA~~
+  sha256: 594dcc46c8888cd291f00312fd2ee649f558a6a70dc6a66e9b065ceedde4224a
+  publisher: LAPP
+  title: Technische Tabellen T12 — Strombelastbarkeit (Tabellen 12-1 ff.)
+  language: de
+  kind: datasheet
+  pages: 8
+  has_text_layer: true
+  chars_per_page_median: 1727
+  pages_without_text: 0
+  notes: Strombelastbarkeitstabellen über mehrere Seiten
+- id: lapp-db1119752-de
+  file: lapp-db1119752-de.pdf
+  url: https://t3.lappcdn.com/fileadmin/documents/technische_doku/datenblaetter/oelflex/DB1119752DE.pdf
+  sha256: ab0738b5770496255e02489ce0202d4a86f234c62276e8c81fe48ced3b39023d
+  publisher: LAPP
+  title: Datenblatt DB1119752DE — ÖLFLEX CLASSIC 110
+  language: de
+  kind: datasheet
+  pages: 2
+  has_text_layer: true
+  chars_per_page_median: 1855
+  pages_without_text: 0
+  notes: Leitungsdatenblatt Deutsch
+- id: lapp-db1125752-de
+  file: lapp-db1125752-de.pdf
+  url: https://t3.lappcdn.com/fileadmin/documents/technische_doku/datenblaetter/oelflex/DB1125752DE.pdf
+  sha256: 98462dd277e62c8735b979175722376d412c654dff7653ee18814413e9973695
+  publisher: LAPP
+  title: Datenblatt DB1125752DE — ÖLFLEX CLASSIC 110 SY
+  language: de
+  kind: datasheet
+  pages: 2
+  has_text_layer: true
+  chars_per_page_median: 1631
+  pages_without_text: 0
+  notes: Leitungsdatenblatt Deutsch
+- id: lapp-db1135752-en
+  file: lapp-db1135752-en.pdf
+  url: https://t3.lappcdn.com/fileadmin/documents/technische_doku/datenblaetter/oelflex/DB1135752EN.pdf
+  sha256: e595aee4d065153577952c897600b2f5dda16b86713ac30b93c324afb1078fa8
+  publisher: LAPP
+  title: Data sheet DB1135752EN — ÖLFLEX CLASSIC 110 CY
+  language: en
+  kind: datasheet
+  pages: 2
+  has_text_layer: true
+  chars_per_page_median: 1674
+  pages_without_text: 0
+  notes: Cable datasheet in English
+- id: lapp-db1119660-de
+  file: lapp-db1119660-de.pdf
+  url: https://t3.lappcdn.com/fileadmin/documents/technische_doku/datenblaetter/oelflex/DB1119660DE.pdf
+  sha256: 0ab3e3966d587a33f74c133459d3f0e94bf267b339b32bb7f851801c18d4e119
+  publisher: LAPP
+  title: Datenblatt DB1119660DE — ÖLFLEX CLASSIC 110 COLD
+  language: de
+  kind: datasheet
+  pages: 1
+  has_text_layer: true
+  chars_per_page_median: 2543
+  pages_without_text: 0
+  notes: Einseitiges Leitungsdatenblatt
+- id: rexroth-rf25771-fr
+  file: rexroth-rf25771-fr.pdf
+  url: https://www.boschrexroth.com/media/fba9f7be-ea66-41e1-9f9c-0b776ed7ba4e
+  sha256: 61a5e364d9f8cb8445d06aa3d5dd566474da25229e1340cb2f0120c0fa367e22
+  publisher: Bosch Rexroth
+  title: RF 25771 — Limiteur de pression, à commande directe (édition 2016-03)
+  language: fr
+  kind: datasheet
+  pages: 12
+  has_text_layer: true
+  chars_per_page_median: 1491
+  pages_without_text: 0
+  notes: Fiche technique hydraulique en français avec codification et courbes
+- id: rexroth-rd28163-de
+  file: rexroth-rd28163-de.pdf
+  url: https://www.boschrexroth.com/media/8d38daca-f4bf-4b2c-82a0-a61ea917d3e3
+  sha256: 2fae690b8b8c824fe8b647ec714a497013f63a9c2624c10a5514d2d5bc664ca2
+  publisher: Bosch Rexroth
+  title: RD 28163 — 2-Wege-Stromregelventile (Ausgabe 2025-05)
+  language: de
+  kind: datasheet
+  pages: 12
+  has_text_layer: true
+  chars_per_page_median: 1133
+  pages_without_text: 0
+  notes: Hydraulik-Datenblatt Deutsch mit Bestellangaben
+- id: rexroth-rf-zdz-fr
+  file: rexroth-rf-zdz-fr.pdf
+  url: https://www.boschrexroth.com/media/264c3b94-576f-49d7-a26d-c9f657b28fae
+  sha256: 291c4a624eba6d204049ebbeb05334c93b4bcb08aa88085e5db1ec46a5b5578b
+  publisher: Bosch Rexroth
+  title: Soupape de séquence, à commande directe, type ZDZ, calibre 10, série 5X
+  language: fr
+  kind: datasheet
+  pages: 8
+  has_text_layer: true
+  chars_per_page_median: 1302
+  pages_without_text: 0
+  notes: Fiche technique hydraulique ancienne mise en page, en français
+- id: rexroth-rd29131-de
+  file: rexroth-rd29131-de.pdf
+  url: https://www.boschrexroth.com/media/5d967f05-a716-4e84-874c-c05bb7aebd11
+  sha256: c25b7404d31400904fc943777977ca99377f283702f8bbfc7098f5bf444f91c6
+  publisher: Bosch Rexroth
+  title: RD 29131 — Ventil-Datenblatt mit integriertem Feldbus (Ausgabe 2022-02)
+  language: de
+  kind: datasheet
+  pages: 40
+  has_text_layer: true
+  chars_per_page_median: 836
+  pages_without_text: 0
+  notes: Langes Ventil-Datenblatt mit vielen Tabellen
+- id: rexroth-re09985-en
+  file: rexroth-re09985-en.pdf
+  url: https://www.boschrexroth.com/media/d8715dbe-12c2-4b91-b87d-0147156c92ef
+  sha256: 5d56b826649aa52b0aa78fc32a879edca2f033fc8e5c7067b864a74452d80e2a
+  publisher: Bosch Rexroth
+  title: RE 09985-MON/09.2023 — Assembly instructions, training components for the DS4 training system, mobile hydraulics
+  language: en
+  kind: manual
+  pages: 16
+  has_text_layer: true
+  chars_per_page_median: 1167
+  pages_without_text: 0
+  notes: Assembly instructions for a hydraulic training system
+- id: abb-star-delta-en
+  file: abb-star-delta-en.pdf
+  url: https://library.e.abb.com/public/ac6b6e46df1ea3e6c1256e35004c9145/Star-delta%20Starters%20Open%20Type_technical%20data.pdf
+  sha256: f9eb30746fd22c91bbe160b889fbbbecd93d5997c9fa438fd9a57a7847f1f07f
+  publisher: ABB
+  title: Star-Delta Starters, Open Type Version — technical data (YKA..-30)
+  language: en
+  kind: datasheet
+  pages: 16
+  has_text_layer: true
+  chars_per_page_median: 1168
+  pages_without_text: 0
+  notes: Technical data tables for star-delta starters
+- id: abb-ct-timer-en
+  file: abb-ct-timer-en.pdf
+  url: https://library.e.abb.com/public/01053359d394a130c1256e780058e485/2CDC111004D0201.pdf
+  sha256: dc87b29a485cf77c67fb0a9797dad14876594c05618f5de1a2743421a0eb200c
+  publisher: ABB
+  title: CT-YDEW electronic timer relay — data sheet 2CDC111004D0201
+  language: en
+  kind: datasheet
+  pages: 4
+  has_text_layer: true
+  chars_per_page_median: 1651
+  pages_without_text: 0
+  notes: Four-page electronic timer datasheet
+- id: abb-softstarter-en
+  file: abb-softstarter-en.pdf
+  url: https://library.e.abb.com/public/cdbd4582486234afc1257be1003cb19b/1SFC132005C0201.pdf
+  sha256: d94b2a59533e92c7641b29d80e6007bf5e2d7109494886007768fadf99e135c6
+  publisher: ABB
+  title: Softstarters Type PSR, PSS, PSE, PST and PSTB — Catalog 1SFC132005C0201
+  language: en
+  kind: datasheet
+  pages: 33
+  has_text_layer: true
+  chars_per_page_median: 3956
+  pages_without_text: 0
+  notes: Softstarter catalogue with selection tables
+- id: abb-acs880-m04-qig
+  file: abb-acs880-m04-qig.pdf
+  url: https://library.e.abb.com/public/93786ad1055e4e1a92527daf9eb43175/EN_ACS880-M04_QIG_A3_A.pdf
+  sha256: cb370ded8966654d233d3942126c2d5ec84950ee88008db2932da76fd199dc81
+  publisher: ABB
+  title: ACS880-M04 drive — Quick installation guide (A3 sheet)
+  language: en
+  kind: manual
+  pages: 2
+  has_text_layer: true
+  chars_per_page_median: 14309
+  pages_without_text: 0
+  notes: Two-page A3 quick installation guide, very dense text, fault code and ratings tables
+- id: legrand-f01334-fr
+  file: legrand-f01334-fr.pdf
+  url: https://assets.legrand.com/pim/NP-FT-GT/F01334FR-03.pdf
+  sha256: b254ccdf2a038718b486a89e8f16f0c0a8feee110c16fa5061987ad89aca1eca
+  publisher: Legrand
+  title: Fiche technique F01334FR/03 — Contacteurs de puissance silencieux 25 A avec manette, réf. 412 558 / 561
+  language: fr
+  kind: datasheet
+  pages: 6
+  has_text_layer: true
+  chars_per_page_median: 2604
+  pages_without_text: 0
+  notes: Fiche technique Legrand en français
+- id: legrand-ip-html
+  file: legrand-ip-html.html
+  url: https://www.legrand.fr/actualites/poussiere-eau-et-electricite-tout-savoir-sur-les-ip
+  sha256: ddc28a64200600633c0025f521baa3eab5cd7d5fb810d65598de3f04cf02d42a
+  publisher: Legrand
+  title: Poussière, eau et électricité, tout savoir sur les IP
+  language: fr
+  kind: html
+  pages: 1
+  notes: Note technique en ligne sur les indices de protection
+- id: legrand-faq-html
+  file: legrand-faq-html.html
+  url: https://www.legrand.fr/questions-frequentes/tableau-electrique-qui-gresille-que-faire
+  sha256: 30165d7cb0a80e2ab47b8d69089f1af52eaac13b067ea0bde465a30fb0f271e6
+  publisher: Legrand
+  title: Tableau électrique qui grésille, que faire ?
+  language: fr
+  kind: html
+  pages: 1
+  notes: FAQ technique en ligne
+- id: hager-ip-ik-fr
+  file: hager-ip-ik-fr.pdf
+  url: https://assets1.sc.hager.com/belgique/pdf/Indices_de_protection_IP_IK.pdf
+  sha256: 1988c6eb25d1415ac8bc7195c18bf201193d0f1687e8f9adca2edcc1f56a91d9
+  publisher: Hager
+  title: Indices de protection IP et code IK (tableau)
+  language: fr
+  kind: datasheet
+  pages: 1
+  has_text_layer: true
+  chars_per_page_median: 2649
+  pages_without_text: 0
+  notes: Tableau d'une page des indices IP et IK
+- id: siemens-star-delta-en
+  file: siemens-star-delta-en.pdf
+  url: https://assets.new.siemens.com/siemens/assets/api/uuid:511aff77-33f6-4098-a9c7-1cb1e19ee55b/siep-b10213-00sbstern-dreieck-kombinationen-tabenus-144.pdf
+  sha256: 95b050b94fbce569f467a4c83400cd467aefbc9f27eba588d272b426e70d9b63
+  publisher: Siemens
+  title: SIRIUS star-delta combinations for IE3/IE4 motors up to 90 kW — product selection
+  language: en
+  kind: datasheet
+  pages: 4
+  has_text_layer: true
+  chars_per_page_median: 2539
+  pages_without_text: 0
+  notes: Dense selection table of contactor combinations
+- id: siemens-ce-fe-iii-013-en
+  file: siemens-ce-fe-iii-013-en.pdf
+  url: https://cache.industry.siemens.com/dl/files/766/41737766/att_9416/v1/ce-fe-iii-013-v20-en.pdf
+  sha256: 361c30a44859accf31f299cf9bde99bdd0c68592b594c75fe6c0a45f61b5b250
+  publisher: Siemens
+  title: CE-FE-III-013-V20-EN — SIRIUS Innovations Star-Delta (Wye-Delta) Combination, Assembly and Wiring
+  language: en
+  kind: drawing
+  pages: 14
+  has_text_layer: true
+  chars_per_page_median: 605
+  pages_without_text: 0
+  notes: Application note whose circuit diagrams carry the information
+- id: siemens-cd-fe-iii-001-de
+  file: siemens-cd-fe-iii-001-de.pdf
+  url: https://cache.industry.siemens.com/dl/files/345/24499345/att_1039100/v1/CD_FE_III_001_V20_DE.pdf
+  sha256: a4b21eefc1482a89fd615368817c42abd9fff848d575b2caf56e9d17483e612b
+  publisher: Siemens
+  title: CD-FE-III-001-V20-DE — Stern-Dreieck-Schalten von Drehstrommotoren, Vorzugsschaltung für Rechts- und Linkslauf
+  language: de
+  kind: drawing
+  pages: 12
+  has_text_layer: true
+  chars_per_page_median: 1077
+  pages_without_text: 0
+  notes: Schaltungsbeschreibung mit Stromlaufplänen
+- id: siemens-3rw44-de
+  file: siemens-3rw44-de.pdf
+  url: https://cache.industry.siemens.com/dl/files/210/21657210/att_76880/v1/3rw44_auszug_aus_systemhandbuch.pdf
+  sha256: 7783b962b8e72c4e1817541db7a23471274c3fd769d6b9a7aa95afcd67a47f94
+  publisher: Siemens
+  title: SIRIUS 3RW44 Systemhandbuch (Auszug) — Montage, Anschluss und Abzweigaufbau
+  language: de
+  kind: drawing
+  pages: 3
+  has_text_layer: true
+  chars_per_page_median: 1387
+  pages_without_text: 0
+  notes: Handbuchauszug mit Anschlussplänen
+- id: swagelok-ms-01-107-fr
+  file: swagelok-ms-01-107-fr.pdf
+  url: https://www.swagelok.com/downloads/webcatalogs/fr/ms-01-107.pdf
+  sha256: a6e823ae1a2afe8559f1871b326d09678fa39de81716db736f90fae7c0388f7d
+  publisher: Swagelok
+  title: MS-01-107 — Données sur les tubes
+  language: fr
+  kind: datasheet
+  pages: 21
+  has_text_layer: true
+  chars_per_page_median: 2514
+  pages_without_text: 0
+  notes: Tableaux de pressions de service des tubes sur plusieurs pages
+- id: swagelok-ms-02-331-de
+  file: swagelok-ms-02-331-de.pdf
+  url: https://www.swagelok.com/downloads/webcatalogs/de/ms-02-331.pdf
+  sha256: 6e180b6bcd3dcdc8ccb9be28010e2ea3e1a1c051b52351f38ab30159c4b4caf9
+  publisher: Swagelok
+  title: MS-02-331 — Einteilige Kugelhähne zur Instrumentierung, Serie 40G und Serie 40
+  language: de
+  kind: datasheet
+  pages: 29
+  has_text_layer: true
+  chars_per_page_median: 3056
+  pages_without_text: 0
+  notes: Katalog Kugelhähne mit Bestelltabellen
+- id: woehner-hinweise
+  file: woehner-hinweise.pdf
+  url: https://pim.woehner.de/EN/DE/media/DOK_TEH_Allgemeine-Hinweise_IN.pdf
+  sha256: d7645c4f04d6d6c35d68c41f1041c42991ed857c1bbfe4feb01097d505c7330a
+  publisher: Wöhner
+  title: General technical information (catalogue chapter)
+  language: en
+  kind: datasheet
+  pages: 7
+  has_text_layer: true
+  chars_per_page_median: 3697
+  pages_without_text: 0
+  notes: English catalogue chapter with general technical notes
+- id: woehner-prices-2026-xlsx
+  file: woehner-prices-2026-xlsx.xlsx
+  url: https://pim.woehner.de/EN/DE/media/DOK_ART_XLS_prices-2026_IN.xlsx
+  sha256: f50b6193a189567274deeb2cb6b8a91662340137848e962db6d4655ad3b47617
+  publisher: Wöhner
+  title: Price list 2026 Wöhner Germany, version 6
+  language: en
+  kind: spreadsheet
+  pages: 1
+  sheets:
+    Sheet1: 1967
+  notes: Manufacturer price list, about 1,960 rows
+- id: woehner-insulation-xlsx
+  file: woehner-insulation-xlsx.xlsx
+  url: https://pim.woehner.de/EN/DE/media/DOK_ART_XLS_insulation-coordination_IN.xlsx
+  sha256: 02ee257fb661792cb776d75a8661ab2bd4e6283ca0a1536b5e161683644b6e73
+  publisher: Wöhner
+  title: Isolationskoordination — Einsetzbarkeit der Wöhner-Produkte hinsichtlich Betriebsspannung
+  language: de
+  kind: spreadsheet
+  pages: 3
+  sheets:
+    data: 1963
+    English: 25
+    Deutsch: 27
+  notes: Isolationskoordination je Artikel, drei Blätter
+- id: woehner-ul-xlsx
+  file: woehner-ul-xlsx.xlsx
+  url: https://pim.woehner.de/EN/DE/media/DOK_ART_XLS_UL-data_IN.xlsx
+  sha256: 193927543e66f51f9d73b559b6a9f3b0553226a8b0b192396463ac76699c51b9
+  publisher: Wöhner
+  title: UL data per part number
+  language: en
+  kind: spreadsheet
+  pages: 1
+  sheets:
+    Sheet1: 1964
+  notes: UL ratings per part number
+- id: woehner-approvals-xlsx
+  file: woehner-approvals-xlsx.xlsx
+  url: https://pim.woehner.de/EN/DE/media/DOK_ART_XLS_Approvals_IN.xlsx
+  sha256: 510354ac4ad869d427009f6ba78555a281d9ca4d3bf76cc4453120f6541f284f
+  publisher: Wöhner
+  title: Approvals per part number (UL / CSA files and categories)
+  language: en
+  kind: spreadsheet
+  pages: 1
+  sheets:
+    Sheet1: 1963
+  notes: Approvals per part number
+- id: woehner-verpackungen-xlsx
+  file: woehner-verpackungen-xlsx.xlsx
+  url: https://pim.woehner.de/EN/DE/media/DOK_ART_XLS_Uebersicht-Verpackungen_IN.xlsx
+  sha256: 05d2584f72114e0348723c000397da17289f4539f1d724db54ceb6c16d0d252d
+  publisher: Wöhner
+  title: Übersicht Verpackungen (PPWR)
+  language: de
+  kind: spreadsheet
+  pages: 1
+  sheets:
+    Verpackungen_PPWR: 244
+  notes: Verpackungsübersicht, rund 240 Zeilen
+- id: wieland-pl33-xlsx
+  file: wieland-pl33-xlsx.xlsx
+  url: https://cdn.wieland-electric.com/_Resources/Persistent/e/a/e/f/eaef2b75a8fdc97098ebffc905b66dd9a398f4e9/Wieland%20price%20list%20PL33%20%282026-09-16%29.xlsx
+  sha256: 09af60b0aed7315f3a9c3eb739236f011542016f66902a9e2d5cc1f5aca45fd2
+  publisher: Wieland Electric
+  title: Wieland price list PL33 (Stand 16.09.2026)
+  language: de
+  kind: spreadsheet
+  pages: 2
+  sheets:
+    price list PL33: 15300
+    no longer in price list: 4428
+  notes: Große zweisprachige Preisliste mit zwei Blättern
+- id: cre-trv-base-csv
+  file: cre-trv-base-csv.csv
+  url: https://www.cre.fr/fileadmin/Documents/Open_data/Marches_de_detail/Option_Base.csv
+  sha256: 29e972a385129d24512db22d3fc9af5c973b9df34ec988113b4734c16729ee3a
+  publisher: Commission de régulation de l'énergie
+  title: Historique des tarifs réglementés de vente d'électricité — option Base
+  language: fr
+  kind: spreadsheet
+  pages: 1
+  notes: CSV public des tarifs réglementés, séparateur point-virgule
+- id: cre-trv-hphc-csv
+  file: cre-trv-hphc-csv.csv
+  url: https://www.cre.fr/fileadmin/Documents/Open_data/Marches_de_detail/Option_HPHC.csv
+  sha256: 17f890286edf95b8543f550b64de56570262f7af7613fbb4e929e526824dde57
+  publisher: Commission de régulation de l'énergie
+  title: Historique des tarifs réglementés de vente d'électricité — option Heures pleines / Heures creuses
+  language: fr
+  kind: spreadsheet
+  pages: 1
+  notes: CSV public des tarifs réglementés heures pleines / heures creuses
+- id: hse-ridind-xlsx
+  file: hse-ridind-xlsx.xlsx
+  url: https://www.hse.gov.uk/statistics/assets/docs/ridind.xlsx
+  sha256: 3923d945e86bbedcfd4dfd67eac85e6dbf05b101b82b472bacc27b09e00e42fa
+  publisher: Health and Safety Executive
+  title: RIDIND — Work-related injuries reported under RIDDOR by detailed industry
+  language: en
+  kind: spreadsheet
+  pages: 6
+  sheets:
+    Contents: 10
+    Guidance: 23
+    Notes: 37
+    Table 1: 1340
+    Table 2: 116
+    Table 3: 1328
+  notes: Multi-sheet statistics workbook from a public institution
+- id: rst-preisliste-de
+  file: rst-preisliste-de.pdf
+  url: https://www.rst.eu/fileadmin/user_upload/Preislisten/Webseitenpreisliste_13-08-2026.pdf
+  sha256: e9ccd9ae7946a9b14e77bdb7faa4f3f7b3682aaf32e8e73d9bc9cf9dbefa68c3
+  publisher: RST
+  title: Webseitenpreisliste, gültig ab 01.09.2026 bis 31.12.2026
+  language: de
+  kind: datasheet
+  pages: 53
+  has_text_layer: true
+  chars_per_page_median: 3100
+  pages_without_text: 0
+  notes: Preisliste als PDF, Tabelle über 50 Seiten fortgesetzt
+- id: trox-elektromotoren-de
+  file: trox-elektromotoren-de.pdf
+  url: https://www.trox.de/downloads/36d1c8b3fd553610/08fachartikel_grundlagen_der_elektromotoren_und_deren_schaltung.pdf
+  sha256: fb3e39a9d874f999351d36872d6d3d138e7ea89d7aaae4b28b336a5b353214aa
+  publisher: TROX
+  title: Fachartikel — Grundlagen der Elektromotoren und deren Schaltung
+  language: de
+  kind: datasheet
+  pages: 12
+  has_text_layer: true
+  chars_per_page_median: 1412
+  pages_without_text: 3
+  notes: Fachartikel mit Schaltungen und Tabellen
+- id: smc-cp96-fr
+  file: smc-cp96-fr.pdf
+  url: https://static.smc.eu/pdf/CP96-Bb_FR.pdf
+  sha256: ad45939be758fde21d3aca719bca338693840c796d5c8e9d8b3dc2e5c8447a4a
+  publisher: SMC
+  title: Série CP96 — Vérin ISO 15552 (catalogue CP96-Bb)
+  language: fr
+  kind: datasheet
+  pages: 32
+  has_text_layer: true
+  chars_per_page_median: 2088
+  pages_without_text: 0
+  notes: Catalogue vérins ISO en français, tableaux de cotes
+- id: smc-iso-cylinders-fr
+  file: smc-iso-cylinders-fr.pdf
+  url: https://static.smc.eu/pdf/ISO-CYLINDERS-B_FR.pdf
+  sha256: 3323d495ce027af8f9684d0252b387d9767ef72c93675b6cd315d28d60a241c2
+  publisher: SMC
+  title: Vérins ISO — une gamme étendue et une livraison rapide (brochure)
+  language: fr
+  kind: datasheet
+  pages: 20
+  has_text_layer: true
+  chars_per_page_median: 2742
+  pages_without_text: 0
+  notes: Brochure gamme vérins ISO en français
+- id: atos-fs067-fr
+  file: atos-fs067-fr.pdf
+  url: https://www.atos.com/tables/french/FS067.pdf
+  sha256: 24dcb151e89072f0f191f35c89e63532067225a2f87bf322d02e9d56fe6d2c8d
+  publisher: Atos
+  title: FS067 — RZMO-R/REB/RES-030, valves de pression hautes performances
+  language: fr
+  kind: datasheet
+  pages: 14
+  has_text_layer: true
+  chars_per_page_median: 2274
+  pages_without_text: 0
+  notes: Fiche technique valve proportionnelle en français
+- id: atos-e010-de
+  file: atos-e010-de.pdf
+  url: https://www.atos.com/tables/german/E010.pdf
+  sha256: ec342322fdf895ef7090be6c5cca794eb8695122ff6cda874ba1f8c27fb71d87
+  publisher: Atos
+  title: E010 — DHI Wegeventile, direktgesteuert, Kolbentyp
+  language: de
+  kind: datasheet
+  pages: 5
+  has_text_layer: true
+  chars_per_page_median: 1802
+  pages_without_text: 0
+  notes: Datenblatt Wegeventile auf Deutsch
+- id: atos-p005-en
+  file: atos-p005-en.pdf
+  url: https://www.atos.com/tables/english/P005.pdf
+  sha256: 4d9f5230194ee0b41623223abb04e9d5b009647fe46aa79fdbfd5ca171d93d4b
+  publisher: Atos
+  title: P005 — Mounting surfaces for electrohydraulic valves (ISO standard)
+  language: en
+  kind: drawing
+  pages: 4
+  has_text_layer: true
+  chars_per_page_median: 732
+  pages_without_text: 0
+  notes: Mounting surface drawings with hole coordinates
+- id: maurin-couple-inox-fr
+  file: maurin-couple-inox-fr.pdf
+  url: https://fixation.emile-maurin.fr/custom/docs/modele/20010_f1/couple-serrage-visserie-acier-inoxydable-pdf-116-ko-20010-lmod2.pdf
+  sha256: 4e43a4c46cd3a5b7c0c293bc2d20942f22ff8b76f110d4a941d72bf008daad00
+  publisher: Emile Maurin
+  title: Couples de serrage — visserie en acier inoxydable (Technique avancée)
+  language: fr
+  kind: datasheet
+  pages: 9
+  has_text_layer: true
+  chars_per_page_median: 3010
+  pages_without_text: 0
+  notes: Tableaux de couples de serrage sur plusieurs pages
+- id: maurin-chap8-fr
+  file: maurin-chap8-fr.pdf
+  url: https://fixation.emile-maurin.fr/custom/docs/modele/fix_chap8_fb/chapitre-8-serrage-auto-freinage-grippage-pdf-336-ko-fix_chap-lmod8.pdf
+  sha256: 8c3a87e0f0935e204e63e6d3585be08d4142ee4b24430ce2d31bb600beeeb2ac
+  publisher: Emile Maurin
+  title: Chapitre 8 — Serrage, auto-freinage, grippage (Technique avancée)
+  language: fr
+  kind: datasheet
+  pages: 12
+  has_text_layer: true
+  chars_per_page_median: 2902
+  pages_without_text: 0
+  notes: Chapitre technique serrage et auto-freinage
+- id: eduscol-ip-fr
+  file: eduscol-ip-fr.pdf
+  url: https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/ressources/pedagogiques/9930/9930-indices-de-protection-2018-05-15.pdf
+  sha256: a54e9d64d47220a1a34798ba80582520fd6c830778c05e64c9e56de6ec4f14a7
+  publisher: Éducation nationale (éduscol STI)
+  title: Fiche technique — Indices de protection (NF EN 50-102, NF C 20-010)
+  language: fr
+  kind: datasheet
+  pages: 2
+  has_text_layer: true
+  chars_per_page_median: 920
+  pages_without_text: 0
+  notes: Fiche technique de deux pages sur les indices IP/IK
+- id: eduscol-chabas-fr
+  file: eduscol-chabas-fr.pdf
+  url: https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/ressources/pedagogiques/17071/17071-4-plaquette-auto-verins-chabas.PDF
+  sha256: b05a9322b158346ae2fa7e40a09d789d291247633905f4e0ad780ec06df48fcd
+  publisher: Éducation nationale (éduscol STI)
+  title: Plaquette Chabas & Besson — L'Auto-Vérin Sarrazin
+  language: fr
+  kind: datasheet
+  pages: 2
+  has_text_layer: true
+  chars_per_page_median: 1035
+  pages_without_text: 0
+  notes: Plaquette fabricant de vérins hébergée par éduscol
+- id: eduscol-sarrazin-scan-fr
+  file: eduscol-sarrazin-scan-fr.pdf
+  url: https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/ressources/pedagogiques/17071/17071-4bis-catalogue-auto-verin-sarrazin.pdf
+  sha256: d2b719fcca46769f9f1f92dd35d51d5abb59cecdc485146de0199ed47a6f7d44
+  publisher: Éducation nationale (éduscol STI)
+  title: Catalogue Auto-Vérin Sarrazin (numérisé)
+  language: fr
+  kind: scan
+  pages: 24
+  has_text_layer: false
+  chars_per_page_median: 0
+  pages_without_text: 24
+  notes: Catalogue fabricant numérisé, 24 pages sans couche texte
+- id: eduscol-verin-pptx-fr
+  file: eduscol-verin-pptx-fr.pptx
+  url: https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/ressources/pedagogiques/17071/17071-5bis-trois-cas-dapplication-copie.pptx
+  sha256: 1bc4f526194ae005349220bec8c7e0431aee1a974bca523fe1b10df6000ebd10
+  publisher: Éducation nationale (éduscol STI)
+  title: Auto vérins Chabas — Exercices d'application, 3 cas différents
+  language: fr
+  kind: presentation
+  pages: 10
+  notes: Diaporama d'exercices de dimensionnement de vérins
+- id: stoll-robust-f-ersatzteilliste
+  file: stoll-robust-f-ersatzteilliste.pdf
+  url: https://www.stoll-loaders.com/files/downloads/Ersatzteillisten/Deutsch/Robust F/Robust F-HEPM-HDPM-Bj. 04-P1348.pdf
+  sha256: e7e6baa4c9f9c54da033252e1aa8348e700ed8abac94a6ab4789c82015fd3bfb
+  publisher: Stoll
+  title: Ersatzteilliste ROBUST F 5 - 71 HEPM / HDPM, gültig ab Maschinen Nr. P 1348 2004/01
+  language: de
+  kind: datasheet
+  pages: 96
+  has_text_layer: false
+  chars_per_page_median: 2
+  pages_without_text: 51
+  notes: 'Dreisprachige Ersatzteilliste: Explosionszeichnungen ohne Text im Wechsel mit Stücklistentabellen'
+- id: inrs-ed6109-fr
+  file: inrs-ed6109-fr.pdf
+  url: https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-6109.pdf
+  sha256: 77e164b01354b66e1f6cba4735e450dc928594373647a1dba734ba0bab992574
+  publisher: INRS
+  title: ED 6109 — Consignations et déconsignations
+  language: fr
+  kind: manual
+  pages: 35
+  has_text_layer: true
+  chars_per_page_median: 1422
+  pages_without_text: 3
+  notes: Guide de consignation, procédure de maintenance
+- id: inrs-ed6129-fr
+  file: inrs-ed6129-fr.pdf
+  url: https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-6129.pdf
+  sha256: b418e494af71506d65983e6e9ceee1e422144364c879660ea8f89ff102e360d2
+  publisher: INRS
+  title: ED 6129 — Sécurité des machines. Modes de fonctionnement protections neutralisées
+  language: fr
+  kind: manual
+  pages: 32
+  has_text_layer: true
+  chars_per_page_median: 2244
+  pages_without_text: 2
+  notes: Brochure de prévention INRS
+- id: inrs-ed123-fr
+  file: inrs-ed123-fr.pdf
+  url: https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-123.pdf
+  sha256: 91d862634b9048f8f322c1434eecfc55405fcc14cdc9f6edb01281dd34165ddd
+  publisher: INRS
+  title: ED 123 — fiche pratique de sécurité sur l'organisation de la maintenance
+  language: fr
+  kind: manual
+  pages: 5
+  has_text_layer: true
+  chars_per_page_median: 4123
+  pages_without_text: 0
+  notes: Fiche pratique de sécurité de 5 pages
+- id: inrs-ed113-fr
+  file: inrs-ed113-fr.pdf
+  url: https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-113.pdf
+  sha256: a7f1feb0a23a9089b261637679b017cae727d5cf6ad2e460e08d30c71f95e941
+  publisher: INRS
+  title: ED 113 — fiche pratique de sécurité sur les machines d'occasion
+  language: fr
+  kind: manual
+  pages: 5
+  has_text_layer: true
+  chars_per_page_median: 4054
+  pages_without_text: 0
+  notes: Fiche pratique de sécurité de 5 pages
+- id: inrs-ed325-fr
+  file: inrs-ed325-fr.pdf
+  url: https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-325.pdf
+  sha256: 6a1328aa381938f030ba0a047dd951265d9fb9299a04cd2825c17c45e6cca74b
+  publisher: INRS
+  title: ED 325 — Accidents d'origine électrique
+  language: fr
+  kind: manual
+  pages: 39
+  has_text_layer: true
+  chars_per_page_median: 1457
+  pages_without_text: 7
+  notes: Brochure sur les accidents d'origine électrique
+- id: inrs-habilitation-faq-html
+  file: inrs-habilitation-faq-html.html
+  url: https://www.inrs.fr/risques/electriques/habilitation-electrique-foire-aux-questions.html
+  sha256: 496e6df927f89cbf6ce25f9d97c6ffa47b8c555faa659d32abf9ef5df4947d99
+  publisher: INRS
+  title: 'Habilitation électrique : foire aux questions'
+  language: fr
+  kind: html
+  pages: 1
+  notes: Foire aux questions en ligne
+- id: hse-indg291-en
+  file: hse-indg291-en.pdf
+  url: https://www.hse.gov.uk/pubns/indg291.pdf
+  sha256: cdbed33a9913045e8411c730abad11689f3b956320427d22c05e26151dea7b67
+  publisher: Health and Safety Executive
+  title: 'INDG291(rev1) — Providing and using work equipment safely: A brief guide'
+  language: en
+  kind: manual
+  pages: 9
+  has_text_layer: true
+  chars_per_page_median: 2691
+  pages_without_text: 0
+  notes: Short official guidance leaflet
+- id: hse-indg229-en
+  file: hse-indg229-en.pdf
+  url: https://www.hse.gov.uk/pubns/indg229.pdf
+  sha256: c494ae16d0a93cde52d889e1ddac3d1ad0e3ba8622ba88977764105619e3f080
+  publisher: Health and Safety Executive
+  title: INDG229 — Using work equipment safely
+  language: en
+  kind: manual
+  pages: 9
+  has_text_layer: true
+  chars_per_page_median: 2572
+  pages_without_text: 0
+  notes: Short official guidance leaflet
+- id: hse-indg354-en
+  file: hse-indg354-en.pdf
+  url: https://www.hse.gov.uk/pubns/indg354.pdf
+  sha256: 285c8d571afdf4512b677d80a88517eaf62533e5d80138ebeb53a9e3d0caea21
+  publisher: Health and Safety Executive
+  title: INDG354 — Safety in electrical testing at work
+  language: en
+  kind: manual
+  pages: 14
+  has_text_layer: true
+  chars_per_page_median: 3070
+  pages_without_text: 0
+  notes: Short official guidance leaflet on electrical work
+- id: hse-puwer-html
+  file: hse-puwer-html.html
+  url: https://www.hse.gov.uk/work-equipment-machinery/puwer.htm
+  sha256: 4da4cc44d3a23a07ae41808aafeb329577a353b6f527267d0788239da400841e
+  publisher: Health and Safety Executive
+  title: Provision and Use of Work Equipment Regulations 1998 (PUWER)
+  language: en
+  kind: html
+  pages: 1
+  notes: Online guidance page
+- id: osha-3120-en
+  file: osha-3120-en.pdf
+  url: https://www.osha.gov/sites/default/files/publications/osha3120.pdf
+  sha256: 3ea7380fa10860417ed30720eaf8beb7a85d106e3dafb97b880001df6552767b
+  publisher: OSHA
+  title: OSHA 3120 — Control of Hazardous Energy Lockout/Tagout (2002, revised)
+  language: en
+  kind: manual
+  pages: 45
+  has_text_layer: true
+  chars_per_page_median: 1676
+  pages_without_text: 1
+  notes: Lockout/tagout booklet
+- id: osha-3170-en
+  file: osha-3170-en.pdf
+  url: https://www.osha.gov/sites/default/files/publications/osha3170.pdf
+  sha256: fab230fb8ab519771715af0cac111dc8f446c350b80800da20483823d431dcb7
+  publisher: OSHA
+  title: OSHA 3170-02R 2007 — Safeguarding Equipment and Protecting Employees from Amputations
+  language: en
+  kind: manual
+  pages: 60
+  has_text_layer: true
+  chars_per_page_median: 3285
+  pages_without_text: 2
+  notes: Machine safeguarding guide
+- id: osha-loto-html
+  file: osha-loto-html.html
+  url: https://www.osha.gov/etools/lockout-tagout/tutorial/printable-version
+  sha256: db3695b91ffd62aa793b3dc5ba4dcb4407f45db38cf673ded0af4dda2b19b86d
+  publisher: OSHA
+  title: 'eTool: Lockout-Tagout — Tutorial (printer friendly version)'
+  language: en
+  kind: html
+  pages: 1
+  notes: Online lockout/tagout tutorial
+- id: dguv-fbhm-127-de
+  file: dguv-fbhm-127-de.pdf
+  url: https://publikationen.dguv.de/widgets/pdf/download/article/4529
+  sha256: c65e70721304a94424ee5932043dab960f705d3d7b2a325973963aba5e1c5c8e
+  publisher: DGUV
+  title: Fachbereich AKTUELL FBHM-127 — Sichere Störungsbeseitigung an Maschinen und Anlagen
+  language: de
+  kind: manual
+  pages: 11
+  has_text_layer: true
+  chars_per_page_median: 2194
+  pages_without_text: 0
+  notes: Fachbereich AKTUELL zur Störungsbeseitigung
+- id: dguv-fbhm-4092-de
+  file: dguv-fbhm-4092-de.pdf
+  url: https://publikationen.dguv.de/widgets/pdf/download/article/4092
+  sha256: b87c7a4d1c0053b733cce74693a22b18a26aa79ed8d5c7d6095dae8651c68d7e
+  publisher: DGUV
+  title: Fachbereich AKTUELL — Schnittstellen an Fertigungsanlagen der Automobilindustrie (Maschinenrichtlinie)
+  language: de
+  kind: manual
+  pages: 6
+  has_text_layer: true
+  chars_per_page_median: 2368
+  pages_without_text: 0
+  notes: Kurzes Fachblatt zu Maschinenschnittstellen
+- id: dguv-vorschrift-4-de
+  file: dguv-vorschrift-4-de.pdf
+  url: https://publikationen.dguv.de/widgets/pdf/download/article/1457
+  sha256: 99dcf672dd391d138009efd5317eee37eeb816a8f757f4baae8693f15a873312
+  publisher: DGUV
+  title: DGUV Vorschrift 4 — Unfallverhütungsvorschrift Elektrische Anlagen und Betriebsmittel
+  language: de
+  kind: manual
+  pages: 48
+  has_text_layer: true
+  chars_per_page_median: 1507
+  pages_without_text: 2
+  notes: Unfallverhütungsvorschrift elektrische Anlagen
+- id: dguv-203-071-de
+  file: dguv-203-071-de.pdf
+  url: https://publikationen.dguv.de/widgets/pdf/download/article/787
+  sha256: 3a4732c4b4087f33a196bcbf237ee6d03bbb9b99948483936ebfa9e4f9bf0e7e
+  publisher: DGUV
+  title: DGUV Information 203-071 — Wiederkehrende Prüfungen elektrischer Anlagen und Betriebsmittel
+  language: de
+  kind: manual
+  pages: 56
+  has_text_layer: true
+  chars_per_page_median: 1212
+  pages_without_text: 3
+  notes: Wiederkehrende Prüfungen elektrischer Betriebsmittel
+- id: bgetem-unterweisen-de
+  file: bgetem-unterweisen-de.pdf
+  url: https://medien.bgetem.de/medienportal/artikel/UFUwMjItMQ--/@@download/download
+  sha256: 874423541e32177fb24ef211ae63a4ef5f62a3b458f80172599c7404638b7b40
+  publisher: BG ETEM
+  title: Unterweisen — Unterweisungsleitfaden für Vorgesetzte
+  language: de
+  kind: manual
+  pages: 12
+  has_text_layer: true
+  chars_per_page_median: 1168
+  pages_without_text: 0
+  notes: Unterweisungsleitfaden
+- id: bgn-gabelstapler-de
+  file: bgn-gabelstapler-de.pdf
+  url: https://www.bgn.de/praevention-arbeitshilfen/sicher-und-gesund/unterweisung/UKG_gabelstapler.pdf
+  sha256: 4069a875d302143416692a1f04211335b847f7688a399309eac5f4993b8b7ae5
+  publisher: BGN
+  title: Unterweisungskurzgespräch Gabelstapler
+  language: de
+  kind: manual
+  pages: 11
+  has_text_layer: true
+  chars_per_page_median: 187
+  pages_without_text: 0
+  notes: Unterweisungskurzgespräch Gabelstapler
+- id: nolta-betriebsanleitung-de
+  file: nolta-betriebsanleitung-de.pdf
+  url: https://nolta.de/_files/ugd/09527d_b95ef0a141534cfcbfc099e33c9cae50.pdf
+  sha256: 50802110971ba51597132cd05dea1102ed7db058646412dc8de982369d8b8665
+  publisher: Nolta
+  title: Stern-Dreieck Schaltgerät — Betriebsanleitung und Sicherheitshinweise (11 8024 / 01.2022)
+  language: de
+  kind: manual
+  pages: 8
+  has_text_layer: true
+  chars_per_page_median: 1163
+  pages_without_text: 1
+  notes: Betriebsanleitung eines Stern-Dreieck-Schaltgeräts
+- id: nolta-schaltgeraet-de
+  file: nolta-schaltgeraet-de.pdf
+  url: https://nolta.de/_files/ugd/09527d_d9eea8d5be674b3cadd0089372240d9f.pdf
+  sha256: 46e48acef1d3f97082281a2788f1d9e80cc5d6b0369f7c6e4e7604999cbaa485
+  publisher: Nolta
+  title: Stern-Dreieck-Schaltgerät — Produktblatt
+  language: de
+  kind: datasheet
+  pages: 2
+  has_text_layer: true
+  chars_per_page_median: 728
+  pages_without_text: 0
+  notes: Zweiseitiges Produktblatt mit technischen Daten
+- id: sew-30589452-de
+  file: sew-30589452-de.pdf
+  url: https://download.sew-eurodrive.com/download/pdf/30589452.pdf
+  sha256: 2adb1f9ae7e10fea6ec82928cc94a39598315648d06ea5b37d13a3d543320209
+  publisher: SEW-EURODRIVE
+  title: Zusatz zur Betriebsanleitung 30589452/DE — Drehstrommotoren DRE.., DRN.., DRU.., EDRE.., EDRN.. (Ausgabe 05/2023)
+  language: de
+  kind: manual
+  pages: 76
+  has_text_layer: true
+  chars_per_page_median: 2272
+  pages_without_text: 5
+  notes: Zusatz zur Betriebsanleitung, Tabellen über viele Seiten fortgesetzt
+- id: schmiedag-kleinraupe-scan-de
+  file: schmiedag-kleinraupe-scan-de.pdf
+  url: https://archive.org/download/Betriebsanleitung/Betriebsanleitung.pdf
+  sha256: 0f34842d916a327927f254f3fdda7c3619f6063d51d5225d7afcfa734e5cf09e
+  publisher: Schmiedag AG (via Internet Archive)
+  title: Schmiedag Kleinraupe — Betriebsanleitung
+  language: de
+  kind: scan
+  pages: 42
+  has_text_layer: false
+  chars_per_page_median: 0
+  pages_without_text: 42
+  notes: Alte Betriebsanleitung als reiner Bildscan
+- id: army-tm9-1827c-scan
+  file: army-tm9-1827c-scan.pdf
+  url: https://archive.org/download/TM9-1827C/TM9-1827C.pdf
+  sha256: 2eb4815069e7620e4cab99a14430abe3202f4383df87e793eb6e864ac33cb485
+  publisher: US War Department (via Internet Archive)
+  title: 'TM 9-1827C — Hydraulic Brakes: Wagner Lockheed (1944)'
+  language: en
+  kind: scan
+  pages: 60
+  has_text_layer: false
+  chars_per_page_median: 22
+  pages_without_text: 58
+  notes: 1944 hydraulic brake maintenance manual, image-only scan
+- id: army-tm9-270-scan
+  file: army-tm9-270-scan.pdf
+  url: https://archive.org/download/TM9-270_1971/TM9-270_1971.pdf
+  sha256: 95f845a5778005aadb8cebd076810574f868022914374367e755068316c55772
+  publisher: US Department of the Army (via Internet Archive)
+  title: TM 9-270 — Common Wood and Metal Repair (1971)
+  language: en
+  kind: scan
+  pages: 57
+  has_text_layer: false
+  chars_per_page_median: 0
+  pages_without_text: 56
+  notes: Scanned repair manual, image-only except a Google cover page
+- id: army-tm5-3431-scan
+  file: army-tm5-3431-scan.pdf
+  url: https://archive.org/download/TM5-3431-208-20P/TM5-3431-208-20P.pdf
+  sha256: ecd8c311e002adc28dd098f867a5ba6e0c7b983a4585253d2f1eba80536a4a4b
+  publisher: US Department of the Army (via Internet Archive)
+  title: TM 5-3431-208-20P — Organizational maintenance repair parts and special tools list (1970)
+  language: en
+  kind: scan
+  pages: 53
+  has_text_layer: false
+  chars_per_page_median: 0
+  pages_without_text: 52
+  notes: Scanned repair parts manual, image-only except a Google cover page
+- id: atlas-milling-scan
+  file: atlas-milling-scan.pdf
+  url: https://archive.org/download/ATLAS_Milling_Machine/ATLAS_Milling_Machine.pdf
+  sha256: a19e0687ad35fe9953c4d480b97c8098e84dc2ab05d9c176cd633f8538b5f27a
+  publisher: Atlas Press Company (via Internet Archive)
+  title: ATLAS Milling Machine — instruction and parts manual
+  language: en
+  kind: scan
+  pages: 20
+  has_text_layer: false
+  chars_per_page_median: 0
+  pages_without_text: 20
+  notes: Old milling machine manual, image-only scan
+- id: ad-dck607-drawing
+  file: ad-dck607-drawing.pdf
+  url: https://cdn.automationdirect.com/static/drawings/2d/dck607.pdf
+  sha256: f03674ca473167e6839bb39e3317058291a4315c7bff60c013668f7c391f7c9e
+  publisher: AutomationDirect
+  title: DCK607 — Saginaw Quadritalia 2200mm enclosures, dimensional drawing
+  language: en
+  kind: drawing
+  pages: 1
+  has_text_layer: true
+  chars_per_page_median: 649
+  pages_without_text: 0
+  notes: Single-sheet dimensional drawing
+- id: ad-bck100-drawing
+  file: ad-bck100-drawing.pdf
+  url: https://cdn.automationdirect.com/static/drawings/2d/bck100.pdf
+  sha256: eeb3b3dc587826a9ed94eee27d161caea84f9c85f0d8c7fc705023ab67b8a959
+  publisher: AutomationDirect
+  title: BCK100 — dimensional drawing
+  language: en
+  kind: drawing
+  pages: 1
+  has_text_layer: true
+  chars_per_page_median: 645
+  pages_without_text: 0
+  notes: Single-sheet dimensional drawing
+- id: ad-cpy560c-drawing
+  file: ad-cpy560c-drawing.pdf
+  url: https://cdn.automationdirect.com/static/drawings/2d/cpy560c.pdf
+  sha256: e67573ead8daf8767b04252ba7e7ae9128289670e43bccda7d74ef23cbf72884
+  publisher: AutomationDirect
+  title: CPY560C — dimensional drawing
+  language: en
+  kind: drawing
+  pages: 1
+  has_text_layer: true
+  chars_per_page_median: 516
+  pages_without_text: 0
+  notes: Single-sheet dimensional drawing
+- id: ad-dck407-drawing
+  file: ad-dck407-drawing.pdf
+  url: https://cdn.automationdirect.com/static/drawings/2d/dck407.pdf
+  sha256: 6c83d29cf1f3fda5e23e2dae0da9034d1ce0a89481ec2f3572efdf76a4e89616
+  publisher: AutomationDirect
+  title: DCK407 — dimensional drawing
+  language: en
+  kind: drawing
+  pages: 1
+  has_text_layer: true
+  chars_per_page_median: 679
+  pages_without_text: 0
+  notes: Single-sheet dimensional drawing
+- id: ad-sce-100afsd-cutsheet
+  file: ad-sce-100afsd-cutsheet.pdf
+  url: https://cdn.automationdirect.com/static/specs/cutsheet/SCE-100AFSD_cutsheet.pdf
+  sha256: 4491852f5fd8606b97075c4daae53388c0007740b1cfbb32fb47fcfa86107f26
+  publisher: AutomationDirect
+  title: SCE-100AFSD Cut Sheet — Saginaw add-on disconnect enclosure, NEMA 1
+  language: en
+  kind: datasheet
+  pages: 1
+  has_text_layer: true
+  chars_per_page_median: 1481
+  pages_without_text: 0
+  notes: One-page enclosure cut sheet
+- id: nc-loto-pptx
+  file: nc-loto-pptx.pptx
+  url: https://www.labor.nc.gov/osh/osh-presentations/lockouttagout-presentation/open
+  sha256: 038e35c7364368591c1a84826707dbc42dab80018dc3a45f2960615ecbb81a9d
+  publisher: NC Department of Labor
+  title: Control of Hazardous Energy (Lockout/Tagout) 29 CFR 1910.147
+  language: en
+  kind: presentation
+  pages: 52
+  notes: Training deck on lockout/tagout
+- id: nc-machine-guarding-pptx
+  file: nc-machine-guarding-pptx.pptx
+  url: https://www.labor.nc.gov/osh/osh-presentations/machine-guarding-presentation/open
+  sha256: 2a74ffdb258524a2b796d3c5d1dcdd0f60db272fc341864a71bcd6f37b1add0c
+  publisher: NC Department of Labor
+  title: Machinery and Machine Guarding 29 CFR 1910.211–219, 1910.241–244
+  language: en
+  kind: presentation
+  pages: 66
+  notes: Training deck on machine guarding
+- id: nc-electrical-pptx
+  file: nc-electrical-pptx.pptx
+  url: https://www.labor.nc.gov/osh/osh-presentations/electrical-safety-general-industry-presentation/open
+  sha256: 6ca9c8b8d5549f3f87238b8bf549d383da06aaba32fc2bbc68635dd19eb43a7f
+  publisher: NC Department of Labor
+  title: Electrical Safety in General Industry §1910 Subpart S
+  language: en
+  kind: presentation
+  pages: 49
+  notes: Training deck on electrical safety
+- id: nc-welding-pptx
+  file: nc-welding-pptx.pptx
+  url: https://www.labor.nc.gov/osh/osh-presentations/welding-and-cutting-general-industry-presentation/open
+  sha256: 794f80d7328b06759ddc8553d9effdd37024695e762a929f0f372fb330a43ea4
+  publisher: NC Department of Labor
+  title: Welding and Cutting 29 CFR 1910 Subpart Q
+  language: en
+  kind: presentation
+  pages: 61
+  notes: Training deck on welding and cutting
+- id: atlascopco-wiki-de-html
+  file: atlascopco-wiki-de-html.html
+  url: https://www.atlascopco.com/de-at/compressors/wiki/compressed-air-articles/electrical-installation
+  sha256: 89ca8717b786dcc7e193417631c0a10a3e31c36f51cc95e75a8784231c902ca9
+  publisher: Atlas Copco
+  title: Elektrische Installation bei Kompressorsystemen
+  language: de
+  kind: html
+  pages: 1
+  notes: Online-Fachartikel zur Elektroinstallation von Kompressoren
+- id: mehler-preiserhoehung-letter-de
+  file: mehler-preiserhoehung-letter-de.pdf
+  url: https://a.storyblok.com/f/240674/x/0305b3cbfb/mehler-kundeninformation-preiserhoehung-per-1-1-2027.pdf
+  sha256: 8654de9fcd1255bd8cef97898c1a56e03c92a924cac4832c441fab543f03a295
+  publisher: Mehler
+  title: Kundeninformation Preiserhöhung per 01.01.2027
+  language: de
+  kind: letter
+  pages: 1
+  has_text_layer: true
+  chars_per_page_median: 1862
+  pages_without_text: 0
+  notes: Kundenbrief zur Preiserhöhung, einseitig
+- id: ad-dck807-drawing
+  file: ad-dck807-drawing.pdf
+  url: https://cdn.automationdirect.com/static/drawings/2d/dck807.pdf
+  sha256: f53f9d066951c4edc608e6117ce204d09136989548326423edb709e4c1ee153f
+  publisher: AutomationDirect
+  title: DCK807 — dimensional drawing
+  language: en
+  kind: drawing
+  pages: 1
+  has_text_layer: true
+  chars_per_page_median: 631
+  pages_without_text: 0
+  notes: Single-sheet dimensional drawing

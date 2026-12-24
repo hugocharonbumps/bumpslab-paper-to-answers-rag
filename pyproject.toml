@@ -1,0 +1,132 @@
+[project]
+# PROVISIONAL distribution name: `atlas`, `atlas-rag`, `atlas-mcp` and
+# `atlas-core` are all taken on PyPI. To be settled before the first release.
+name = "atlas-industrial-rag"
+version = "0.0.1"
+description = "Multi-tenant RAG core for industrial documents, served over MCP with mandatory [file, page] citations."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+
+dependencies = [
+    # Config and models
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+
+    # Document parsing
+    "docling>=2.10.0",
+    "easyocr>=1.7.0",
+    # Declared although transitive through easyocr: the only way to pin their
+    # index (see [tool.uv.sources]) and avoid the 3.4 GB CUDA build.
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "pypdfium2>=4.30.0",
+    "pillow>=11.0.0",
+    "lingua-language-detector>=2.0.2",
+    "openpyxl>=3.1.0",
+
+    # Chunking
+    "llama-index-core>=0.12.0",
+    # Transitive through llama-index-core, pinned on purpose: nltk 3.10 refuses
+    # the data cache llama-index ships inside site-packages when that folder is
+    # group-writable (any umask 002 machine), and sentence splitting then fails.
+    # Goes away with the llama-index dependency itself.
+    "nltk>=3.9,<3.10",
+    "tiktoken>=0.8.0",
+
+    # Embeddings, rerank, vision (hosted providers)
+    "cohere>=5.13.0",
+    "anthropic>=0.40.0",
+    "httpx>=0.28.0",
+    "tenacity>=9.0.0",
+
+    # Vector store
+    "qdrant-client>=1.12.0",
+
+    # Document catalog (SQLite by default, Postgres via the `postgres` extra)
+    "sqlalchemy>=2.0.36",
+    "aiosqlite>=0.20.0",
+
+    # MCP server
+    "mcp>=2.2.0",
+
+    # HTTP API. starlette and uvicorn already come with mcp; declared because
+    # the API imports them directly.
+    "starlette>=0.40.0",
+    "uvicorn>=0.30.0",
+    "python-multipart>=0.0.9",
+
+    # Logging
+    "structlog>=24.4.0",
+]
+
+[project.scripts]
+atlas = "atlas_rag.__main__:main"
+
+[project.optional-dependencies]
+postgres = ["asyncpg>=0.30.0"]
+# Local embeddings and rerank, no hosted provider (see atlas_rag.providers.local).
+local = ["sentence-transformers>=5.0.0"]
+s3 = ["boto3>=1.35.0"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "python-docx>=1.1.0",
+    # bench/tools
+    "pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/atlas_rag"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "ARG", "SIM", "TCH", "RUF"]
+ignore = ["E501"]
+allowed-confusables = ["×"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["atlas_rag"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/atlas_rag/ingestion/parser.py" = ["TC001", "TC002", "TC003"]
+"src/atlas_rag/catalog/models.py" = ["TC001", "TC002", "TC003"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+exclude = ["tests/"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+strict_markers = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]

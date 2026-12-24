@@ -1,0 +1,1516 @@
+# Questions of the retrieval bench. Built from bench/corpus (see manifest.yaml).
+# verified: text = checked by tools/check_questions.py on the stated page / row / slide;
+# verified: visual = read on the rendered page image (scans, drawings), not machine-checked.
+# multi_page_table = the answer sits on a continuation page of a table that started on an earlier page.
+- id: q001
+  question: "What kind of main switching element does the HAWE CR switching valve for upstroke presses use?"
+  language: en
+  document: hawe-d7150-fr
+  pages: [2]
+  answer_values: ["Distributeur à bille 2/2"]
+  evidence: "Genre Distributeur à bille 2/2 (organe principal) à commande directe ou indirecte svt. type, avec limiteur de pression et antiretour."
+  category: cross_language
+  verified: text
+- id: q002
+  question: "Wie schwer ist das Druckbegrenzungsventil SVP 6 für den Aufbau auf Hydroaggregate?"
+  language: de
+  document: hawe-d7722-de
+  pages: [2]
+  answer_values: ["SVP 6 = ca. 2 kg"]
+  evidence: "Masse (Gewicht) SVP 6 = ca. 2 kg SVP..30(34) = ca. 3 kg"
+  category: table_lookup
+  verified: text
+- id: q003
+  question: "Sur les distributeurs à clapets manuels VH, au-delà de quelle pression faut-il ramener le levier à la main parce que le rappel par ressort ne suffit plus ?"
+  language: fr
+  document: hawe-d7647-fr
+  pages: [2]
+  answer_values: ["uniquement jusqu'à env. 50 bar"]
+  evidence: "Rappel autonome automatique en position neutre uniquement jusqu'à env. 50 bar. En présence de pressions supérieures à 50 bar, le levier doit être ramené dans sa position initiale à main"
+  category: prose
+  verified: text
+- id: q004
+  question: "Pour quelles tensions alternatives les connecteurs à circuit économiseur MSD 4 P53 et MSD 4 P63 sont-ils prévus ?"
+  language: fr
+  document: hawe-d7813-en
+  pages: [1]
+  answer_values: ["230 V AC", "115 V AC"]
+  evidence: "Solenoid plug with economy circuit type MSD 4 P53 for 230 V AC and MSD 4 P63 for 115 V AC"
+  category: cross_language
+  verified: text
+- id: q005
+  question: "Quelle est la résistance de la bobine DC standard 0,65 W en 24 V (code bobine 9.024) du relais miniature pour circuit imprimé série 40 ?"
+  language: fr
+  document: finder-s40-fr
+  pages: [9]
+  answer_values: ["9.024", "900"]
+  evidence: "24 9.024 17.5 36 900 27"
+  category: table_lookup
+  verified: text
+- id: q006
+  question: "Quel encombrement en largeur prévoir sur le rail pour un contacteur modulaire 25 A à 4 contacts ?"
+  language: fr
+  document: finder-s22-fr
+  pages: [4]
+  answer_values: ["Contacteurs modulaires 25 A - 4 contacts", "Largeur 35 mm"]
+  evidence: "Contacteurs modulaires 25 A - 4 contacts • Largeur 35 mm"
+  category: prose
+  verified: text
+- id: q007
+  question: "How many timing functions does the multi-voltage timer type 80.71 with solid-state output provide?"
+  language: en
+  document: finder-s80-de
+  pages: [7]
+  answer_values: ["Typ 80.71 - Multifunktion: 6 Ablauffunktionen"]
+  evidence: "Typ 80.71 - Multifunktion: 6 Ablauffunktionen • Multispannung: (24…240)V AC/DC"
+  category: cross_language
+  verified: text
+- id: q008
+  question: "Which part number is the plastic retaining and release clip supplied with the 94.P4 push-in socket for 55 series relays?"
+  language: en
+  document: finder-s55-en
+  pages: [10]
+  answer_values: ["094.91.3"]
+  evidence: "Plastic retaining and release clip (supplied with socket - packaging code SPA) 094.91.3"
+  category: table_lookup
+  verified: text
+- id: q009
+  question: "What is the coil resistance of the current sensing DC coil with code 4062 on the 60 series relay?"
+  language: en
+  document: finder-s60-en
+  pages: [8]
+  answer_values: ["4062", "1.70"]
+  evidence: "4062 0.5 0.6 0.7 1.70"
+  category: table_lookup
+  verified: text
+- id: q010
+  question: "How much current does the 240 W DIN rail supply NDR-240 draw at switch-on from a 230 V mains?"
+  language: en
+  document: meanwell-ndr-240
+  pages: [2]
+  answer_values: ["35A/230VAC"]
+  evidence: "INRUSH CURRENT (Typ.) 20A/115VAC 35A/230VAC"
+  category: table_lookup
+  verified: text
+- id: q011
+  question: "What load can the DC OK relay contact of the SDR-120 power supply switch at most?"
+  language: en
+  document: meanwell-sdr-120
+  pages: [2]
+  answer_values: ["30V/1A resistive load"]
+  evidence: "Contact Ratings (max.) 30V/1A resistive load."
+  category: table_lookup
+  verified: text
+- id: q012
+  question: "Mit welchen Faktoren ist die Strombelastbarkeit einadriger Leitungen auf einer gelochten Kabelwanne mit Berührung bei einem, zwei und drei dreipoligen Stromkreisen umzurechnen?"
+  language: de
+  document: lapp-t12-de
+  pages: [5]
+  answer_values: ["0,98 0,91 0,87"]
+  evidence: "Gelochte Kabelwanne mit Berührung 1 0,98 0,91 0,87"
+  category: table_lookup
+  verified: text
+- id: q013
+  question: "Welchen Zweck hat das Stahldrahtgeflecht der ÖLFLEX CLASSIC 110 SY?"
+  language: de
+  document: lapp-db1125752-de
+  pages: [1]
+  answer_values: ["mechanischen Schutz des Kabels"]
+  evidence: "Das Stahldrahtgeflecht dient dem mechanischen Schutz des Kabels."
+  category: prose
+  verified: text
+- id: q014
+  question: "Contre quoi la tresse de blindage du câble de commande ÖLFLEX CLASSIC 110 CY protège-t-elle ?"
+  language: fr
+  document: lapp-db1135752-en
+  pages: [1]
+  answer_values: ["interference from electrical fields"]
+  evidence: "The screening braid protects against interference from electrical fields."
+  category: cross_language
+  verified: text
+- id: q015
+  question: "Unter welcher VDE-Registernummer ist die kälteflexible Steuerleitung ÖLFLEX CLASSIC 110 COLD zugelassen?"
+  language: de
+  document: lapp-db1119660-de
+  pages: [1]
+  answer_values: ["VDE-Reg. Nr. 8274"]
+  evidence: "Zulassung VDE-Reg. Nr. 8274"
+  category: table_lookup
+  verified: text
+- id: q016
+  question: "Für welche Art von Bewegung ist die ungeschirmte Steuerleitung ÖLFLEX CLASSIC 110 nur bedingt geeignet?"
+  language: de
+  document: lapp-db1119752-de
+  pages: [1]
+  answer_values: ["freie und ständig wiederkehrende Bewegungen"]
+  evidence: "ÖLFLEX CLASSIC 110 Leitungen sind bedingt geeignet für freie und ständig wiederkehrende Bewegungen."
+  category: prose
+  verified: text
+- id: q017
+  question: "What test voltage does the 350 W enclosed power supply LRS-350 withstand between input and output?"
+  language: en
+  document: meanwell-lrs-350
+  pages: [2]
+  answer_values: ["I/P-O/P:3.75KVAC"]
+  evidence: "WITHSTAND VOLTAGE I/P-O/P:3.75KVAC I/P-FG:2KVAC O/P-FG:0.5KVAC"
+  category: table_lookup
+  verified: text
+- id: q018
+  question: "Combien d'ampères la version 24 V de l'alimentation rail DIN ultra-fine HDR-15 peut-elle fournir ?"
+  language: fr
+  document: meanwell-hdr-15
+  pages: [2]
+  answer_values: ["0.63A"]
+  evidence: "MODEL HDR-15-5 HDR-15-12 HDR-15-15 HDR-15-24 ... RATED CURRENT 2.4A 1.25A 1A 0.63A"
+  category: cross_language
+  verified: text
+- id: q019
+  question: "Quelle pression de service maximale est admise au raccord T du limiteur de pression sandwich ZDBD en modèle 3 ?"
+  language: fr
+  document: rexroth-rf25771-fr
+  pages: [5]
+  answer_values: ["100 (modèle \"3\")"]
+  evidence: "– Raccord T bar 200 (modèles \"1\" et \"2\"); 100 (modèle \"3\")"
+  category: table_lookup
+  verified: text
+- id: q020
+  question: "De quels éléments principaux se compose le régulateur de débit à 2 voies type 2FRM ?"
+  language: fr
+  document: rexroth-rd28163-de
+  pages: [5]
+  answer_values: ["Gehäuse (1)", "Blendenbuchse (3)", "Druckwaage (4)"]
+  evidence: "Die Ventile bestehen im Wesentlichen aus Gehäuse (1), Drehknopf (2), Blendenbuchse (3), Druckwaage (4) sowie Rückschlagventil (8), wahlweise."
+  category: cross_language
+  verified: text
+- id: q021
+  question: "Dans quel but installe-t-on une soupape de séquence empilable du type ZDZ dans un circuit hydraulique ?"
+  language: fr
+  document: rexroth-rf-zdz-fr
+  pages: [3]
+  answer_values: ["mise en circuit asservie à la pression"]
+  evidence: "Elle est utilisée pour la mise en circuit asservie à la pression d'un deuxième système."
+  category: prose
+  verified: text
+- id: q022
+  question: "Which data sheet should I read for the detailed hydraulic working principle of the 6-way mobile control block used on the DS4 training system?"
+  language: en
+  document: rexroth-re09985-en
+  pages: [8]
+  answer_values: ["RE 64122"]
+  evidence: "please refer to the data sheet: Data sheet RE 64122 \"Mobile control block, 6-way version, in sandwich plate design\"."
+  category: prose
+  verified: text
+- id: q023
+  question: "Welche Störfestigkeit gegen elektrostatische Entladung (ESD) ist für das Stern-Dreieck-Zeitrelais CT-YDEW angegeben?"
+  language: de
+  document: abb-ct-timer-en
+  pages: [3]
+  answer_values: ["6 kV / 8 kV"]
+  evidence: "ESD acc. to IEC 61000-4-2, EN 61000-4-2 level 3 6 kV / 8 kV"
+  category: cross_language
+  verified: text
+- id: q024
+  question: "What is the order code of the current transformer to fit on a PSS50/85 softstarter?"
+  language: en
+  document: abb-softstarter-en
+  pages: [12]
+  answer_values: ["1SFA899001R1075"]
+  evidence: "PSS50/85 75/1–1 turn PSCT-75 1SFA899001R1075 1 0.200"
+  category: table_lookup
+  verified: text
+- id: q025
+  question: "Quelle section de fil rentre dans les bornes à cage du contacteur de puissance silencieux 25 A à manette (hauteur x largeur de la cage) ?"
+  language: fr
+  document: legrand-f01334-fr
+  pages: [2]
+  answer_values: ["4,7 x 4,7 mm"]
+  evidence: "- Type de borne : à cage - Profondeur : 12 mm - Capacité (h x L) : 4,7 x 4,7 mm"
+  category: table_lookup
+  verified: text
+- id: q026
+  question: "Sur quelle échelle de valeurs le code IK de tenue aux chocs mécaniques d'une enveloppe est-il gradué ?"
+  language: fr
+  document: hager-ip-ik-fr
+  pages: [1]
+  answer_values: ["de 00 à 10"]
+  evidence: "le code IK, défini par la norme NF EN 50-102. Il est caractérisé par un groupe de chiffres (de 00 à 10) relatif à la protection contre les chocs mécaniques."
+  category: prose
+  verified: text
+- id: q027
+  question: "For a 132 kW motor at 400 V with a 230 V 50 Hz control voltage, which line contactor and which star contactor go into the self-assembled star-delta starter?"
+  language: en
+  document: siemens-star-delta-en
+  pages: [3]
+  answer_values: ["3RT1055-6AP36", "3RT2046-1AP00"]
+  evidence: "132 265 3RT1055-6AP36 3RT1055-6AP36 3RT2046-1AP00"
+  category: table_lookup
+  verified: text
+- id: q028
+  question: "Quelle dureté maximale un tube hydraulique en alliage 400 peut-il avoir pour être monté avec des raccords à bagues ?"
+  language: fr
+  document: swagelok-ms-01-107-fr
+  pages: [10]
+  answer_values: ["75 HRB ou 137 HV"]
+  evidence: "La dureté ne doit pas dépasser 75 HRB ou 137 HV."
+  category: prose
+  verified: text
+- id: q029
+  question: "Wie bestellt man einen Kugelhahn der Serie 40 in Winkelausführung statt in gerader Ausführung?"
+  language: de
+  document: swagelok-ms-02-331-de
+  pages: [6]
+  answer_values: ["ein -A hinzu", "SS-43GS4-A"]
+  evidence: "Fügen Sie der Bestellnummer eines Hahns mit der gelisteten C-Abmessung ein -A hinzu, um einen Hahn in Winkelausführung zu bestellen. Beispiele: SS-43GS4-A SS-44S6-A"
+  category: prose
+  verified: text
+- id: q030
+  question: "Welches Kurzzeichen steht in den technischen Hinweisen des Sammelschienenherstellers für lamellierte Kupferschienen?"
+  language: de
+  document: woehner-hinweise
+  pages: [3]
+  answer_values: ["lam. Cu"]
+  evidence: "Laminated copper busbar lam. Cu"
+  category: cross_language
+  verified: text
+- id: q031
+  question: "Was kosten laut Preisliste 100 Stück der Kunststoff-Kabelverschraubung EURO-TOP in RAL 7035 mit Gewinde M20x1,5 für Kabel von 7 bis 12 mm?"
+  language: de
+  document: rst-preisliste-de
+  pages: [20]
+  answer_values: ["11180522", "85,28"]
+  evidence: "11180522 Kabelverschraubungen Standard EURO-TOP PA PA_RAL7035/M20x1,5/7-12 85,28 100"
+  category: multi_page_table
+  verified: text
+- id: q032
+  question: "Dans un réseau triphasé européen 400 V 3/N ~ 50 Hz, quelle tension mesure-t-on entre une phase et le neutre ?"
+  language: fr
+  document: trox-elektromotoren-de
+  pages: [5]
+  answer_values: ["jeweils 230 V"]
+  evidence: "zwischen den Leitern L1-N, L2-N sowie L3-N jeweils 230 V (siehe Abb.1)."
+  category: cross_language
+  verified: text
+- id: q033
+  question: "Welcher Nennvolumenstrom gilt für das Regel-Wegeventil 4WRPF in Nenngröße 6 mit Symbol E bei 5 bar Druckdifferenz je Steuerkante?"
+  language: de
+  document: rexroth-rd29131-de
+  pages: [14]
+  answer_values: ["Symbol E", "Nennvolumenstrom 18 l/min"]
+  evidence: "Volumenstrom-Signalfunktion (Nennvolumenstrom 18 l/min bei ∆p = 5 bar/Steuerkante)"
+  category: table_lookup
+  verified: text
+- id: q034
+  question: "Which worked example of switching frequency is given for sizing the duty of the open type YKA / YDA ..-30 star-delta starters (the version without interlock)?"
+  language: en
+  document: abb-star-delta-en
+  pages: [2]
+  answer_values: ["Switching frequency = 15 starts/hr"]
+  evidence: "Example: – Switching frequency = 15 starts/hr"
+  category: prose
+  verified: text
+- id: q035
+  question: "Quelle charge maximale peut-on mettre en bout de tige d'un vérin pneumatique ISO 15552 de diamètre 63 qui travaille à 500 mm/s ?"
+  language: fr
+  document: smc-cp96-fr
+  pages: [6]
+  answer_values: ["80 kg"]
+  evidence: "Reportez le point d'intersection trouvé sur l'axe des ordonnées ; vous obtenez une charge de 80 kg."
+  category: prose
+  verified: text
+- id: q036
+  question: "Quel suffixe d'exécution spéciale désigne un vérin ISO basse température (-40 à 70 ºC) ?"
+  language: fr
+  document: smc-iso-cylinders-fr
+  pages: [5]
+  answer_values: ["XB7"]
+  evidence: "• Vérin basse température (-40 ~ 70ºC) - XB7"
+  category: table_lookup
+  verified: text
+- id: q037
+  question: "Combien d'heures de brouillard salin les valves proportionnelles de pression RZMO-030 supportent-elles ?"
+  language: fr
+  document: atos-fs067-fr
+  pages: [4]
+  answer_values: ["> 200 h"]
+  evidence: "Résistance à la corrosion Essai au brouillard salin (EN ISO 9227) > 200 h"
+  category: table_lookup
+  verified: text
+- id: q038
+  question: "Which spool variants of the DHI solenoid directional valve are specially shaped to reduce water hammer during switching?"
+  language: en
+  document: atos-e010-de
+  pages: [2]
+  answer_values: ["1/1, 4/8, 5/1 und 58/1"]
+  evidence: "Kolbentypen 1, 4, 5 und 58 sind auch als 1/1, 4/8, 5/1 und 58/1 erhältlich. Sie sind speziell geformt, um Wasserschläge beim Umschalten zu reduzieren."
+  category: cross_language
+  verified: text
+- id: q039
+  question: "Pour une vis de classe 8.8 de diamètre 22 serrée en classe de précision C10 avec un frottement de 0,12 à 0,18, quel couple faut-il appliquer ?"
+  language: fr
+  document: maurin-couple-inox-fr
+  pages: [5]
+  answer_values: ["482", "86083"]
+  evidence: "22 C10 296 98210 167779 364 81790 162822 482 86083 151827 653 54875 129337"
+  category: multi_page_table
+  verified: text
+- id: q040
+  question: "À quoi sert une rondelle d'appui placée entre la tête de vis et la pièce assemblée ?"
+  language: fr
+  document: maurin-chap8-fr
+  pages: [3]
+  answer_values: ["répartir la charge et de limiter la contrainte"]
+  evidence: "Une rondelle d'appui interposée entre la tête de vis et le matériau permet de répartir la charge et de limiter la contrainte."
+  category: prose
+  verified: text
+- id: q041
+  question: "À quelle énergie de choc correspond le degré IK 08 selon la fiche technique scolaire sur les indices de protection ?"
+  language: fr
+  document: eduscol-ip-fr
+  pages: [2]
+  answer_values: ["1700 gr – 300 mm", "5 joules"]
+  evidence: "8 1700 gr – 300 mm 5 joules"
+  category: table_lookup
+  verified: text
+- id: q042
+  question: "What two functions does the Sarrazin Auto-Vérin combine in a single compact unit?"
+  language: en
+  document: eduscol-chabas-fr
+  pages: [2]
+  answer_values: ["Génération de pression (centrale) + Actionneur hydraulique (vérin)"]
+  evidence: "La solution Compacte & Autonome 2 en 1: Génération de pression (centrale) + Actionneur hydraulique (vérin)"
+  category: cross_language
+  verified: text
+- id: q043
+  question: "Welche Artikelnummer hat das steckerfertige Stern-Dreieck-Schaltgerät mit 63-A-CEE-Stecker und Zuleitung 5G6 mm²?"
+  language: de
+  document: nolta-schaltgeraet-de
+  pages: [2]
+  answer_values: ["8019054"]
+  evidence: "24,00 – 37,00 A 1m H07RN-F 5G6mm² 63 A 3P+E+N, 6h 8019054"
+  category: table_lookup
+  verified: text
+- id: q044
+  question: "What IP rating does the orange Saginaw add-on disconnect enclosure SCE-100AFSD have?"
+  language: en
+  document: ad-sce-100afsd-cutsheet
+  pages: [1]
+  answer_values: ["IP30"]
+  evidence: "NEMA Rating 1 IP Rating IP30"
+  category: table_lookup
+  verified: text
+- id: q045
+  question: "Welche Verlustwerte in Prozent nennt die Tabelle der 2-poligen IE3-Globalmotoren (50/60 Hz) für den DRN 90L mit 2,2 kW in den sieben Betriebspunkten?"
+  language: de
+  document: sew-30589452-de
+  pages: [21]
+  answer_values: ["DRN 90L 2 2.2 1.8 12.3 2.7 4.8 13.6 7.1 17"]
+  evidence: "DRN 90L 2 2.2 1.8 12.3 2.7 4.8 13.6 7.1 17"
+  category: multi_page_table
+  verified: text
+- id: q046
+  question: "Quels dispositifs matériels le fabricant d'une machine soumise à la directive 2006/42/CE doit-il installer pour permettre la consignation ?"
+  language: fr
+  document: inrs-ed6109-fr
+  pages: [12]
+  answer_values: ["sectionneur cadenassable", "vanne de purge cadenassable"]
+  evidence: "doivent installer les dispositifs matériels – sectionneur cadenassable, vanne de purge cadenassable, etc. – et fournir les instructions adaptées"
+  category: prose
+  verified: text
+- id: q047
+  question: "Dans le récit d'accident sur une extrudeuse desservie par un robot, que disait l'affiche posée à l'entrée de l'enceinte ?"
+  language: fr
+  document: inrs-ed6129-fr
+  pages: [10]
+  answer_values: ["Interdiction de pénétrer sans autorisation d’un responsable"]
+  evidence: "une affiche formalise ce besoin et précise : « Interdiction de pénétrer sans autorisation d’un responsable »."
+  category: prose
+  verified: text
+- id: q048
+  question: "How many levels are maintenance activities classified into in the French safety sheet on maintenance organisation, and who usually handles the first one?"
+  language: en
+  document: inrs-ed123-fr
+  pages: [2]
+  answer_values: ["cinq niveaux", "personnels de production"]
+  evidence: "Les activités de maintenance sont classées en cinq niveaux ... Ces activités sont souvent prises en charge par les personnels de production"
+  category: cross_language
+  verified: text
+- id: q049
+  question: "À quelle époque la réglementation de conception des machines est-elle passée du cadre national au cadre européen, avec une période transitoire ?"
+  language: fr
+  document: inrs-ed113-fr
+  pages: [2]
+  answer_values: ["dans les années 1990"]
+  evidence: "Le passage de la réglementation « conception » nationale à la réglementation européenne dans les années 1990 s'est accompagné d'une période transitoire"
+  category: prose
+  verified: text
+- id: q050
+  question: "Dans le récit d'accident par contact indirect en atelier, sous quelle tension la perceuse de l'ouvrier qui perçait des ferrures était-elle alimentée ?"
+  language: fr
+  document: inrs-ed325-fr
+  pages: [20]
+  answer_values: ["230 V entre neutre et phase"]
+  evidence: "en utilisant une perceuse électrique alimentée en 230 V entre neutre et phase."
+  category: prose
+  verified: text
+- id: q051
+  question: "What example of an emergency stop control does the brief guide on providing work equipment give?"
+  language: en
+  document: hse-indg291-en
+  pages: [4]
+  answer_values: ["mushroom-head push buttons"]
+  evidence: "Have emergency stop controls where necessary, eg mushroom-head push buttons within easy reach."
+  category: prose
+  verified: text
+- id: q052
+  question: "Quelle exception le guide britannique sur l'utilisation des équipements de travail admet-il à l'interdiction de transporter des personnes sur un engin non prévu pour cela ?"
+  language: fr
+  document: hse-indg229-en
+  pages: [5]
+  answer_values: ["trailers used to carry farm workers at harvest time"]
+  evidence: "except under exceptional circumstances, eg trailers used to carry farm workers at harvest time."
+  category: cross_language
+  verified: text
+- id: q053
+  question: "Why is Class I equipment treated as a single-hand contact risk for people carrying out electrical tests?"
+  language: en
+  document: hse-indg354-en
+  pages: [7]
+  answer_values: ["the mains at source are earth referenced"]
+  evidence: "Class I equipment is in this category because the mains at source are earth referenced"
+  category: prose
+  verified: text
+- id: q054
+  question: "What must an employer set up so that workers isolate machines from their energy sources before servicing them?"
+  language: en
+  document: osha-3120-en
+  pages: [12]
+  answer_values: ["establish an energy-control program"]
+  evidence: "The standard specifies that employers must establish an energy-control program to ensure that employees isolate machines from their energy sources and render them inoperative before any employee services or maintains them."
+  category: prose
+  verified: text
+- id: q055
+  question: "Which safeguarding method keeps the operator's hands out of the danger zone by having both hands hold the work-piece, and what is its limitation?"
+  language: en
+  document: osha-3170-en
+  pages: [20]
+  answer_values: ["Safe Holding Safeguarding", "only protects the operator"]
+  evidence: "Safe Holding Safeguarding (Safe Work-Piece Safeguarding) ... However, this work method only protects the operator."
+  category: prose
+  verified: text
+- id: q056
+  question: "In welchem Rahmen sind die Maßnahmen zur sicheren Störungsbeseitigung an Maschinen laufend anzupassen?"
+  language: de
+  document: dguv-fbhm-127-de
+  pages: [4]
+  answer_values: ["kontinuierlichen Verbesserungsprozesses (KVP)"]
+  evidence: "im Rahmen eines kontinuierlichen Verbesserungsprozesses (KVP) anzupassen."
+  category: prose
+  verified: text
+- id: q057
+  question: "In welchen Jahren hat ein Arbeitskreis der Automobilindustrie die Sicherheit automatischer Förderanlagen untersucht?"
+  language: de
+  document: dguv-fbhm-4092-de
+  pages: [3]
+  answer_values: ["2005 − 2009"]
+  evidence: "Die Automobilindustrie hat in einem Arbeitskreis in den Jahren 2005 − 2009 bereits die Sicherheit von automatischen Förderanlagen untersucht [9]."
+  category: prose
+  verified: text
+- id: q058
+  question: "Bis zu welcher Nennspannung reicht in Bereichen, die nur unterwiesenen Personen zugänglich sind, ein teilweiser Berührungsschutz an Betriebsmitteln, die nur zum Entsperren oder Einstellen bedient werden?"
+  language: de
+  document: dguv-vorschrift-4-de
+  pages: [12]
+  answer_values: ["bis 1000V", "DIN EN 50 274"]
+  evidence: "bei Nennspannungen bis 1000V ein teilweiser Schutz gegen direktes Berühren (z.B. Abdeckung) nach DIN EN 50 274/VDE 0660 Teil 514"
+  category: prose
+  verified: text
+- id: q059
+  question: "Quelle est, selon le guide allemand sur les vérifications périodiques des installations électriques, la condition de base pour réaliser ces contrôles en sécurité ?"
+  language: fr
+  document: dguv-203-071-de
+  pages: [20]
+  answer_values: ["Qualifikation der Prüfperson"]
+  evidence: "ist eine hohe, an die jeweilige Prüfaufgabe angepasste Qualifikation der Prüfperson."
+  category: cross_language
+  verified: text
+- id: q060
+  question: "Unter welcher Bestellnummer ist der Unterweisungsleitfaden für Vorgesetzte bei der Berufsgenossenschaft erhältlich?"
+  language: de
+  document: bgetem-unterweisen-de
+  pages: [5]
+  answer_values: ["PU022-8"]
+  evidence: "Bestell-Nr. PU022-8"
+  category: table_lookup
+  verified: text
+- id: q061
+  question: "Wie viele Fehler sollen die Teilnehmer im Suchbild des Kurzgesprächs für Staplerfahrer finden?"
+  language: de
+  document: bgn-gabelstapler-de
+  pages: [9]
+  answer_values: ["Finde die 10 Fehler"]
+  evidence: "Unterweisungskurzgespräch „Gabelstapler“ Finde die 10 Fehler"
+  category: prose
+  verified: text
+- id: q062
+  question: "Auf welchen Wert ist der Auslösestrom des Motorschutzschalters am steckerfertigen Stern-Dreieck-Schaltgerät einzustellen?"
+  language: de
+  document: nolta-betriebsanleitung-de
+  pages: [4]
+  answer_values: ["auf den Motornennstrom einstellen"]
+  evidence: "Auslösestrom des Motorschutzschalters auf den Motornennstrom einstellen"
+  category: prose
+  verified: text
+- id: q063
+  question: "Wann hat der Gewebehersteller seine Preise zuletzt vor der Erhöhung zum Januar 2027 angepasst?"
+  language: de
+  document: mehler-preiserhoehung-letter-de
+  pages: [1]
+  answer_values: ["April 2024"]
+  evidence: "Seit unserer letzten Preisanpassung im April 2024 haben wir unsere Preise nahezu drei Jahre lang unverändert gelassen"
+  category: prose
+  verified: text
+- id: q065
+  question: "What requirements must a machine safeguard meet according to the state training slides on machine guarding?"
+  language: en
+  document: nc-machine-guarding-pptx
+  pages: [20]
+  answer_values: ["Prevent contact", "Allow safe lubrication"]
+  evidence: "Safeguard Requirements Prevent contact Properly secured Protect from falling objects Create no hazards Create no interference (greater hazard) Allow safe lubrication (removal of guards)"
+  category: slide
+  verified: text
+- id: q066
+  question: "Selon quel paragraphe de la réglementation américaine un équipement électrique doit-il être installé de manière soignée et dans les règles de l'art ?"
+  language: fr
+  document: nc-electrical-pptx
+  pages: [15]
+  answer_values: ["1910.303(b)(7)", "neat workmanlike manner"]
+  evidence: "Mechanical execution of work Equipment shall be installed in a neat workmanlike manner General Requirements 1910.303(b)(7)"
+  category: cross_language
+  verified: text
+- id: q067
+  question: "Which three factors govern how much contamination welders may be exposed to?"
+  language: en
+  document: nc-welding-pptx
+  pages: [25]
+  answer_values: ["Dimensions of space", "Number of welders"]
+  evidence: "Three factors govern the amount of contamination to which welders may be exposed: Dimensions of space Number of welders Possible evolution of hazardous fumes, gases, or dust"
+  category: slide
+  verified: text
+- id: q068
+  question: "What is the 2026 list price each of the 3-pole + N changeover switch with part number 23127000AD?"
+  language: en
+  document: woehner-prices-2026-xlsx
+  pages: [1]
+  row: 655
+  answer_values: ["2795.02"]
+  evidence: "23127000AD | 23127 | changeover switch 3-pole + N | 1 | 2795.02"
+  category: spreadsheet_row
+  verified: text
+- id: q069
+  question: "Combien coûte à l'unité le fusible 50 A référence 31363000 dans le tarif 2026 du fabricant de systèmes de jeux de barres, et par combien est-il conditionné ?"
+  language: fr
+  document: woehner-prices-2026-xlsx
+  pages: [1]
+  row: 983
+  answer_values: ["31363000", "71.95"]
+  evidence: "31363000 | 31363 | fuse link 50 A | 10 | 71.95"
+  category: cross_language
+  verified: text
+- id: q070
+  question: "How much copper in kg does the 160 A adapter 32691000A contain according to the price list, and what does it cost?"
+  language: en
+  document: woehner-prices-2026-xlsx
+  pages: [1]
+  row: 1311
+  answer_values: ["32691000A", "136.12", "0.290"]
+  evidence: "32691000A | 32691 | adapter 160 A | 1 | 136.12 |  |  | 0.290"
+  category: spreadsheet_row
+  verified: text
+- id: q071
+  question: "Für welchen Bemessungsstrom und welche Bemessungsstoßspannung ist der Lastumschalter 23127000AD in der Isolationskoordinations-Übersicht eingetragen?"
+  language: de
+  document: woehner-insulation-xlsx
+  pages: [1]
+  row: 654
+  answer_values: ["23127000AD", "1250", "12"]
+  evidence: "23127000AD | 23127 | Lastumschalter 3-polig + N | changeover switch 3-pole + N | 690 |  | 1000 |  | 12 |  |  | 1250"
+  category: spreadsheet_row
+  verified: text
+- id: q072
+  question: "Welche Bemessungsisolationsspannung Ui AC hat der 32-A-Adapter 32686000A?"
+  language: de
+  document: woehner-insulation-xlsx
+  pages: [1]
+  row: 1308
+  answer_values: ["32686000A", "800"]
+  evidence: "32686000A | 32686 | Adapter 32 A | adapter 32 A | 690 |  | 800 |  | 6 |  |  | 32"
+  category: spreadsheet_row
+  verified: text
+- id: q073
+  question: "What is the maximum permitted DC operating voltage and the rated current of the 3-pole connection terminal plate 01013000A in the insulation coordination overview?"
+  language: en
+  document: woehner-insulation-xlsx
+  pages: [1]
+  row: 8
+  answer_values: ["01013000A", "1000", "500"]
+  evidence: "01013000A | 01013 | Anschlussklemmenplatte, 3-polig | connection terminal plate, 3-pole | 800 | 1000 | 1000 | 1500 | 12 | 1000 | 1000 | 500"
+  category: cross_language
+  verified: text
+- id: q074
+  question: "With which upstream device does the connection terminal plate 01013000A reach a protected short-circuit current rating of 65 kA under UL?"
+  language: en
+  document: woehner-ul-xlsx
+  pages: [1]
+  row: 8
+  answer_values: ["01013000A", "65 kA with any DIVQ/7 circuit breaker 800 A / 480 V AC"]
+  evidence: "01013000A | 01013 | Anschlussklemmenplatte, 3-polig | connection terminal plate, 3-pole | 07 | 51 | CR-F-173-C | 600 | 600 | 600 |  | 30 | 3 cycles (without OPD) @ 725 V AC | 65 |  | 65 kA with any DIVQ/7 circuit breaker 800 A / 480 V AC"
+  category: spreadsheet_row
+  verified: text
+- id: q075
+  question: "What UL rated DC voltage does the 45 A fuse link 31362100 have?"
+  language: en
+  document: woehner-ul-xlsx
+  pages: [1]
+  row: 982
+  answer_values: ["31362100", "300"]
+  evidence: "31362100 | 31362 | Sicherungseinsatz 45 A | fuse link 45 A | 22 | 33 | LPJ | 600 | 300 | 45"
+  category: spreadsheet_row
+  verified: text
+- id: q076
+  question: "Unter welcher Bedingung erreicht der 32-A-Adapter 32686000A nach UL den geschützten SCCR-Wert von 65 kA?"
+  language: de
+  document: woehner-ul-xlsx
+  pages: [1]
+  row: 1309
+  answer_values: ["32686000A", "with any NKJH/7 Comb. Motor Controller 32 A / 480 V AC"]
+  evidence: "32686000A | 32686 | Adapter 32 A | adapter 32 A | 05 | 21 | EQ45-BC | 600 |  | 30 |  | 5 | 3 cycles (without OPD) @ 600 V AC | 65 | with any NKJH/7 Comb. Motor Controller 32 A / 480 V AC"
+  category: cross_language
+  verified: text
+- id: q077
+  question: "Under which CSA file and CSA class is the profile terminal 01008000 certified?"
+  language: en
+  document: woehner-approvals-xlsx
+  pages: [1]
+  row: 4
+  answer_values: ["01008000", "110285", "3211-37"]
+  evidence: "01008000 | 01008 | Profilklemme | profile terminal | HH64.2 | E123577 | NMTR2 | NMTR8 |  | 110285 | 3211-37"
+  category: spreadsheet_row
+  verified: text
+- id: q078
+  question: "Which CSA class covers the 45 A fuse link 31362100?"
+  language: en
+  document: woehner-approvals-xlsx
+  pages: [1]
+  row: 981
+  answer_values: ["31362100", "053787", "1422-02"]
+  evidence: "31362100 | 31362 | Sicherungseinsatz 45 A | fuse link 45 A | LPJ | E4273 | JDDZ |  |  | 053787 | 1422-02"
+  category: spreadsheet_row
+  verified: text
+- id: q079
+  question: "Quelle catégorie UL pour le Canada est attribuée à l'adaptateur 32 A référence 32686000A ?"
+  language: fr
+  document: woehner-approvals-xlsx
+  pages: [1]
+  row: 1308
+  answer_values: ["32686000A", "NMTR7"]
+  evidence: "32686000A | 32686 | Adapter 32 A | adapter 32 A | EQ45-BC | E123577 | NMTR | NMTR7 | x"
+  category: cross_language
+  verified: text
+- id: q080
+  question: "Welche Abmessungen hat der Umkarton mit der Artikelnummer 94091000?"
+  language: de
+  document: woehner-verpackungen-xlsx
+  pages: [1]
+  row: 81
+  answer_values: ["577 x 375 x 285 mm"]
+  evidence: "94091000 | Umkarton 577 x 375 x 285 mm, S04"
+  category: spreadsheet_row
+  verified: text
+- id: q081
+  question: "Unter welcher Artikelnummer wird der Wellpappe-Zuschnitt für MOTUS IO-Link geführt?"
+  language: de
+  document: woehner-verpackungen-xlsx
+  pages: [1]
+  row: 162
+  answer_values: ["94171100"]
+  evidence: "94171100 | WP-Zuschnitt 306x241mm MOTUS/MOTUS IO-Link"
+  category: spreadsheet_row
+  verified: text
+- id: q082
+  question: "Which box size is listed for packaging item 94137000 in the packaging overview?"
+  language: en
+  document: woehner-verpackungen-xlsx
+  pages: [1]
+  row: 122
+  answer_values: ["440 x 350 x 300 mm"]
+  evidence: "94137000 | Schachtel 440 x 350 x 300 mm (AW10)"
+  category: cross_language
+  verified: text
+- id: q083
+  question: "Was kostet der Buchseneinsatz MIN BUS 3 2,5 40 mit der Materialnummer 73.300.0353.0 je 100 Stück?"
+  language: de
+  document: wieland-pl33-xlsx
+  pages: [1]
+  row: 5100
+  answer_values: ["1461.9"]
+  evidence: "73.300.0353.0 | BUCHSENEINSATZ | MIN BUS     3 2,5 40 | FEMALE INSERT    MIN BUS     3 2,5 40 |  | 10 | 10 | I17 | HDC Inserts | 1461.9 | EUR | 100 | ST"
+  category: spreadsheet_row
+  verified: text
+- id: q084
+  question: "In which country is the assembled cable GST18I4KS-S 15B 80GN02 (reference 92.207.8074.7) made, and what is its statistical commodity number?"
+  language: en
+  document: wieland-pl33-xlsx
+  pages: [1]
+  row: 7650
+  answer_values: ["92.207.8074.7", "CZ", "85444290"]
+  evidence: "92.207.8074.7 | KONFEKT. LEITUNG | GST18I4KS-S 15B  80GN02 | ASSEMBLED CABLE  GST18I4KS-S 15B  80GN02 |  | 5 | 1 | B02 | GST CABLE | 2801.1 | EUR | 100 | ST | 45600 | 519.99 | 4049088448515 | 85444290 | CZ"
+  category: cross_language
+  verified: text
+- id: q085
+  question: "Ist die konfektionierte Leitung 92.257.2564.2 (GST18I5KS-S 15H 25WS), die nicht mehr in der Preisliste steht, noch erhältlich?"
+  language: de
+  document: wieland-pl33-xlsx
+  pages: [2]
+  row: 2214
+  answer_values: ["92.257.2564.2", "on request"]
+  evidence: "92.257.2564.2 | KONFEKT. LEITUNG | GST18I5KS-S 15H  25WS | ASSEMBLED CABLE  GST18I5KS-S 15H  25WS | Link to e-catalogue | on request"
+  category: spreadsheet_row
+  verified: text
+- id: q086
+  question: "Quel était l'abonnement annuel TTC du tarif réglementé d'électricité en option Base pour 6 kVA à partir du 1er août 2018 ?"
+  language: fr
+  document: cre-trv-base-csv
+  pages: [1]
+  row: 38
+  answer_values: ["110,55"]
+  evidence: "01/08/2018 | 31/05/2019 | 6 | 88,44 | 110,55 | 0,0888 | 0,145"
+  category: spreadsheet_row
+  verified: text
+- id: q087
+  question: "What was the all-taxes-included price per kWh of the French regulated electricity tariff, Base option, 3 kVA, from 1 August 2022?"
+  language: en
+  document: cre-trv-base-csv
+  pages: [1]
+  row: 77
+  answer_values: ["0,174"]
+  evidence: "01/08/2022 | 31/01/2023 | 3 | 85,44 | 104,08 | 0,1374 | 0,174"
+  category: cross_language
+  verified: text
+- id: q088
+  question: "Combien coûte la part fixe hors taxes du tarif bleu option Base en 15 kVA depuis février 2026 ?"
+  language: fr
+  document: cre-trv-base-csv
+  pages: [1]
+  row: 111
+  answer_values: ["239,88"]
+  evidence: "01/02/2026 | 31/07/2026 | 15 | 239,88 | 323,9 | 0,1297 | 0,1927"
+  category: spreadsheet_row
+  verified: text
+- id: q089
+  question: "Quel était l'abonnement TTC en heures pleines / heures creuses pour une puissance de 18 kVA au 1er août 2018 ?"
+  language: fr
+  document: cre-trv-hphc-csv
+  pages: [1]
+  row: 62
+  answer_values: ["223,63"]
+  evidence: "01/08/2018 | 31/05/2019 | 18 | 168,36 | 223,63 | 0,0703 | 0,1228 | 0,0995 | 0,1579"
+  category: spreadsheet_row
+  verified: text
+- id: q090
+  question: "À combien revenait le kWh en heures pleines TTC pour un abonnement double tarif de 15 kVA entre août 2020 et janvier 2021 ?"
+  language: fr
+  document: cre-trv-hphc-csv
+  pages: [1]
+  row: 93
+  answer_values: ["0,1798"]
+  evidence: "01/08/2020 | 31/01/2021 | 15 | 176,64 | 228,24 | 0,0797 | 0,1344 | 0,1175 | 0,1798"
+  category: spreadsheet_row
+  verified: text
+- id: q091
+  question: "Wie hoch war der französische regulierte Nachtstrompreis (Heures creuses) inklusive Steuern bei 12 kVA ab dem 1. August 2022?"
+  language: de
+  document: cre-trv-hphc-csv
+  pages: [1]
+  row: 124
+  answer_values: ["0,147"]
+  evidence: "01/08/2022 | 31/01/2023 | 12 | 176,04 | 220,89 | 0,1149 | 0,147 | 0,1458 | 0,1841"
+  category: cross_language
+  verified: text
+- id: q092
+  question: "How many non-fatal injuries to employees were reported in Great Britain in 2017/18 in the repair of computers and personal and household goods, and how many of them were over-7-day injuries?"
+  language: en
+  document: hse-ridind-xlsx
+  pages: [6]
+  row: 442
+  answer_values: ["137", "115"]
+  evidence: "2017/18 | Division | 95 | Repair of computers and personal and household goods | 137 | 22 | 115 | 228 | 37 | 191"
+  category: spreadsheet_row
+  verified: text
+- id: q093
+  question: "How many members of the public were killed in work-related accidents across all industries in Great Britain in 2014/15?"
+  language: en
+  document: hse-ridind-xlsx
+  pages: [5]
+  row: 7
+  answer_values: ["127"]
+  evidence: "All | All (01-99) | All industries | 127 | 120 | 98 | 98 | 110 | 106 | 63 | 88 | 73 | 86 | 96 | 104"
+  category: spreadsheet_row
+  verified: text
+- id: q094
+  question: "Combien de blessures non mortelles de salariés ont été déclarées en Grande-Bretagne en 2025/26 dans les autres services personnels (division 96) ?"
+  language: fr
+  document: hse-ridind-xlsx
+  pages: [6]
+  row: 1323
+  answer_values: ["625"]
+  evidence: "2025/26p | Division | 96 | Other personal service activities | 625 | 237 | 388 | 327 | 124 | 203"
+  category: cross_language
+  verified: text
+- id: q095
+  question: "Aus welchem Werkstoff ist der Schieberteil des direkt magnetbetätigten Wegeschiebers SW 1 gefertigt?"
+  language: de
+  document: hawe-d7450-de-scan
+  pages: [1]
+  answer_values: ["ganz aus Stahl"]
+  evidence: "Der Schieberteil ist ganz aus Stahl gefertigt, das Gehäuse ist deshalb unempfindlich gegen Druckstöße."
+  category: scan
+  verified: visual
+- id: q096
+  question: "In welcher Sonderausführung ist die 4/2-Wege-Variante des Wegeschiebers SW 1 zusätzlich lieferbar?"
+  language: de
+  document: hawe-d7450-de-scan
+  pages: [1]
+  answer_values: ["mit Raste in den beiden Schaltstellungen"]
+  evidence: "eine 4/2 - Wege - Ausführung ist auch mit Raste in den beiden Schaltstellungen lieferbar."
+  category: scan
+  verified: visual
+- id: q097
+  question: "What holds the individual components of an SW 1 directional spool valve bank together?"
+  language: en
+  document: hawe-d7450-de-scan
+  pages: [1]
+  answer_values: ["kräftige Zuganker"]
+  evidence: "Die Wegeschieberblöcke bestehen aus Einzelkomponenten, die durch kräftige Zuganker zusammengehalten werden."
+  category: cross_language
+  verified: visual
+- id: q098
+  question: "Sur quel support le distributeur à tiroir SWP 2 à flasquer se monte-t-il, et est-il livré avec un limiteur de pression ?"
+  language: fr
+  document: hawe-d7451-fr-scan
+  pages: [1]
+  answer_values: ["plaque de base fournie par l'utilisateur", "sans limiteur de pression"]
+  evidence: "SWP 2 à flasquer pour le montage sur plaque de base fournie par l'utilisateur ou montage sur embase simple fourniture Hawe usine sans limiteur de pression"
+  category: scan
+  verified: visual
+- id: q099
+  question: "Quel type d'électro-aimant commande les distributeurs à tiroir SW 2 ?"
+  language: fr
+  document: hawe-d7451-fr-scan
+  pages: [1]
+  answer_values: ["électro-aimants à noyau humide"]
+  evidence: "Les distributeurs sont commandés par des électro-aimants à course simple étanches à la pression (électro-aimants à noyau humide)"
+  category: scan
+  verified: visual
+- id: q100
+  question: "Welches Druckdatum trägt das französische Datenblatt der Wegeschieber SW 2?"
+  language: de
+  document: hawe-d7451-fr-scan
+  pages: [1]
+  answer_values: ["Juin 1995"]
+  evidence: "D 7451 ... Juin 1995"
+  category: cross_language
+  verified: visual
+- id: q101
+  question: "Pour quel facteur de marche maximal l'auto-vérin des séries 2000 et 3000 est-il conçu ?"
+  language: fr
+  document: eduscol-sarrazin-scan-fr
+  pages: [8]
+  answer_values: ["25%"]
+  evidence: "L'AUTO-VERIN est conçu pour un facteur de marche maximum de 25%."
+  category: scan
+  verified: visual
+- id: q102
+  question: "Quelle huile faut-il mettre dans un auto-vérin de construction standard ?"
+  language: fr
+  document: eduscol-sarrazin-scan-fr
+  pages: [8]
+  answer_values: ["Huile minérale Grade ISO VG 46"]
+  evidence: "Fluide (autres fluides voir chapitre Options) Huile minérale Grade ISO VG 46"
+  category: scan
+  verified: visual
+- id: q103
+  question: "Which paint finish is applied as standard to the self-contained electro-hydraulic cylinder of the 2000 and 3000 series?"
+  language: en
+  document: eduscol-sarrazin-scan-fr
+  pages: [8]
+  answer_values: ["RAL9001"]
+  evidence: "Une couche d'apprêt et deux couches de laque RAL9001 (blanc) ou protection équivalente"
+  category: cross_language
+  verified: visual
+- id: q104
+  question: "Wie viel fasst der Ladekübel des Frontladers der Kleinraupe?"
+  language: de
+  document: schmiedag-kleinraupe-scan-de
+  pages: [5]
+  answer_values: ["ca. 0,2 m³"]
+  evidence: "Kübelinhalt ca. 0,2 m³"
+  category: scan
+  verified: visual
+- id: q105
+  question: "Wie tief kann man mit dem Grabentieflöffel der Kleinraupe höchstens graben?"
+  language: de
+  document: schmiedag-kleinraupe-scan-de
+  pages: [5]
+  answer_values: ["ca. 1,50 m"]
+  evidence: "max. Arbeitstiefe ca. 1,50 m"
+  category: scan
+  verified: visual
+- id: q106
+  question: "Quelle est la largeur de la lame de la petite chenille en version niveleuse ?"
+  language: fr
+  document: schmiedag-kleinraupe-scan-de
+  pages: [5]
+  answer_values: ["ca. 1400 mm"]
+  evidence: "Schildbreite ca. 1400 mm"
+  category: cross_language
+  verified: visual
+- id: q107
+  question: "When bleeding Wagner Lockheed hydraulic brakes, how far is the bleeder screw loosened and how many times is the pedal stroke repeated?"
+  language: en
+  document: army-tm9-1827c-scan
+  pages: [8]
+  answer_values: ["one full turn", "approximately 10 times"]
+  evidence: "Loosen bleeder screw one full turn, and depress the brake pedal slowly; then, allow pedal to return to the \"OFF\" position. Repeat this operation approximately 10 times"
+  category: scan
+  verified: visual
+- id: q108
+  question: "Can the brake fluid drained off while bleeding the wheel cylinders be put back into the system?"
+  language: en
+  document: army-tm9-1827c-scan
+  pages: [8]
+  answer_values: ["should not be used again"]
+  evidence: "CAUTION: Fluid withdrawn during the bleeding operation should not be used again."
+  category: scan
+  verified: visual
+- id: q109
+  question: "Welchen Vorteil bietet ein Druckentlüftungsgerät beim Entlüften hydraulischer Bremsen laut dem Wartungshandbuch der US-Armee?"
+  language: de
+  document: army-tm9-1827c-scan
+  pages: [8]
+  answer_values: ["reduces the time required for the bleeding operation"]
+  evidence: "Pressure bleeding equipment materially reduces the time required for the bleeding operation."
+  category: cross_language
+  verified: visual
+- id: q110
+  question: "Which two kinds of backing does the Army wood repair manual show for repairing a break?"
+  language: en
+  document: army-tm9-270-scan
+  pages: [12]
+  answer_values: ["WOOD BACKING", "METAL BACKING"]
+  evidence: "1 WOOD BACKING 2 METAL BACKING Figure 2-6. Repairing a break with backing."
+  category: scan
+  verified: visual
+- id: q111
+  question: "What are the labelled parts of the jig used for planing a scarf joint?"
+  language: en
+  document: army-tm9-270-scan
+  pages: [12]
+  answer_values: ["ANGLE SET", "ANGLE PIVOT", "BASE OF JIG"]
+  evidence: "PIECE TO BE JOINTED / ANGLE SET / ANGLE PIVOT / BASE OF JIG / EDGE TO BE PLANED — 1 JIG FOR PLANING A SCARF JOINT"
+  category: scan
+  verified: visual
+- id: q112
+  question: "How should a lengthwise break in a wooden part be repaired?"
+  language: en
+  document: army-tm9-270-scan
+  pages: [12]
+  answer_values: ["with glue"]
+  evidence: "d. Glue. Repair lengthwise breaks with glue. Clamp the glued parts together and refinish when dry."
+  category: scan
+  verified: visual
+- id: q113
+  question: "What is the federal stock number of the welding electrode in the prescribed load allowance of the welding machine parts list?"
+  language: en
+  document: army-tm5-3431-scan
+  pages: [9]
+  answer_values: ["3439-775-6476"]
+  evidence: "3439-775-6476 ELECTRODE, WELDING 2 6 13 25"
+  category: scan
+  verified: visual
+- id: q114
+  question: "How many welding electrodes does the 15-day organizational maintenance allowance provide for a unit with 51 to 100 machines?"
+  language: en
+  document: army-tm5-3431-scan
+  pages: [9]
+  answer_values: ["3439-775-6476", "25"]
+  evidence: "3439-775-6476 ELECTRODE, WELDING 2 6 13 25 (columns 1-5, 6-20, 21-50, 51-100)"
+  category: scan
+  verified: visual
+- id: q115
+  question: "Sous quel numéro de nomenclature fédéral le redresseur figure-t-il dans la dotation prescrite du poste de soudage ?"
+  language: fr
+  document: army-tm5-3431-scan
+  pages: [9]
+  answer_values: ["6130-859-4496"]
+  evidence: "4413 - RECTIFIER COMPONENTS 6130-859-4496 RECTIFIER 2"
+  category: cross_language
+  verified: visual
+- id: q116
+  question: "What cutting speed in feet per minute is recommended for yellow brass with a high-speed steel cutter on the bench milling machine?"
+  language: en
+  document: atlas-milling-scan
+  pages: [4]
+  answer_values: ["200-500"]
+  evidence: "Yellow Brass ... 200-500"
+  category: scan
+  verified: visual
+- id: q117
+  question: "How thick are the shims between the knee and the knee anchor plates of the milling machine?"
+  language: en
+  document: atlas-milling-scan
+  pages: [4]
+  answer_values: [".010\" thick"]
+  evidence: "The shims are .010\" thick and made up of (4) .002\" and (2) .001\" leaves held together with a light film of solder"
+  category: scan
+  verified: visual
+- id: q118
+  question: "How many table feeds per minute can be selected on the Change-O-Matic dial?"
+  language: en
+  document: atlas-milling-scan
+  pages: [4]
+  answer_values: ["20 different table feeds"]
+  evidence: "There is a total of 20 different table feeds per minute on the Change-O-Matic dial."
+  category: scan
+  verified: visual
+- id: q119
+  question: "What is the overall length of the DCK607 part for 2200 mm Quadritalia enclosures?"
+  language: en
+  document: ad-dck607-drawing
+  pages: [1]
+  answer_values: ["502.0", "19.76"]
+  evidence: "502.0 [19.76] overall length dimension, title block DCK607"
+  category: drawing
+  verified: visual
+- id: q120
+  question: "What is the diameter of the small through holes on the DCK607 part?"
+  language: en
+  document: ad-dck607-drawing
+  pages: [1]
+  answer_values: ["4.3"]
+  evidence: "Ø4.3 [0.17] THRU-ALL TYP."
+  category: drawing
+  verified: visual
+- id: q121
+  question: "Quelle est la date du plan coté de la pièce DCK607 ?"
+  language: fr
+  document: ad-dck607-drawing
+  pages: [1]
+  answer_values: ["10/14/2025"]
+  evidence: "DRAWING DATE 10/14/2025 — DCK607 — SHEET 1 OF 1"
+  category: cross_language
+  verified: visual
+- id: q122
+  question: "How long and how wide is the DCK407 part?"
+  language: en
+  document: ad-dck407-drawing
+  pages: [1]
+  answer_values: ["302.0", "70.0"]
+  evidence: "302.0 [11.89] length, 70.0 [2.76] width, title block DCK407"
+  category: drawing
+  verified: visual
+- id: q123
+  question: "What is the height of the end face of the DCK407 part where the M-slots are?"
+  language: en
+  document: ad-dck407-drawing
+  pages: [1]
+  answer_values: ["30.0", "1.18"]
+  evidence: "30.0 [1.18] on the end view with M-SLOT 7.0X14.0 (2X) BOTH ENDS"
+  category: drawing
+  verified: visual
+- id: q124
+  question: "Welche Wandstärke ist in der Maßzeichnung des Teils DCK407 angegeben?"
+  language: de
+  document: ad-dck407-drawing
+  pages: [1]
+  answer_values: ["2.0", "0.08"]
+  evidence: "2.0 [0.08] at the right end of the top view"
+  category: cross_language
+  verified: visual
+- id: q125
+  question: "What is the overall length of the DCK807 part in millimetres and inches?"
+  language: en
+  document: ad-dck807-drawing
+  pages: [1]
+  answer_values: ["702.0", "27.64"]
+  evidence: "702.0 [27.64] overall length (broken view), title block DCK807"
+  category: drawing
+  verified: visual
+- id: q126
+  question: "What size are the M-slots at both ends of the DCK807 part?"
+  language: en
+  document: ad-dck807-drawing
+  pages: [1]
+  answer_values: ["7.0X14.0"]
+  evidence: "M-SLOT 7.0X14.0 (2X) BOTH ENDS"
+  category: drawing
+  verified: visual
+- id: q127
+  question: "What is the size of the rectangular through cut-outs along the DCK807 part and their typical pitch?"
+  language: en
+  document: ad-dck807-drawing
+  pages: [1]
+  answer_values: ["9.0X15.0", "25.0"]
+  evidence: "9.0X15.0 THRU-ALL TYP.; 25.0 [0.98] TYP."
+  category: drawing
+  verified: visual
+- id: q128
+  question: "What is the overall height of the BCK100 spring-loaded bracket?"
+  language: en
+  document: ad-bck100-drawing
+  pages: [1]
+  answer_values: ["164.0", "6.46"]
+  evidence: "164.0 [6.46] overall dimension on the front view, title block BCK100"
+  category: drawing
+  verified: visual
+- id: q129
+  question: "How far does the BCK100 bracket project in depth?"
+  language: en
+  document: ad-bck100-drawing
+  pages: [1]
+  answer_values: ["89.2", "3.51"]
+  evidence: "89.2 [3.51] on the side view"
+  category: drawing
+  verified: visual
+- id: q130
+  question: "De quand date le plan de la pièce BCK100 pour armoires Quadritalia ?"
+  language: fr
+  document: ad-bck100-drawing
+  pages: [1]
+  answer_values: ["9/26/2025"]
+  evidence: "DRAWING DATE 9/26/2025 — BCK100"
+  category: cross_language
+  verified: visual
+- id: q131
+  question: "What are the overall length and height of the CPY560C panel?"
+  language: en
+  document: ad-cpy560c-drawing
+  pages: [1]
+  answer_values: ["488.0", "194.0"]
+  evidence: "488.0 [19.21] and 194.0 [7.64], title block CPY560C"
+  category: drawing
+  verified: visual
+- id: q132
+  question: "What is the vertical distance between the two fixing points on the right-hand side of the CPY560C panel?"
+  language: en
+  document: ad-cpy560c-drawing
+  pages: [1]
+  answer_values: ["145.0", "5.71"]
+  evidence: "145.0 [5.71] between the two holes, 24.5 [0.96] from each edge"
+  category: drawing
+  verified: visual
+- id: q133
+  question: "Wie weit sind die beiden Scharnierhalter an der linken Kante der Platte CPY560C voneinander entfernt?"
+  language: de
+  document: ad-cpy560c-drawing
+  pages: [1]
+  answer_values: ["97.0", "3.82"]
+  evidence: "48.5 [1.91] / 97.0 [3.82] / 48.5 [1.91] on the left edge"
+  category: cross_language
+  verified: visual
+- id: q134
+  question: "Which fixing thread is used on the ISO 4401-08 mounting surface for pilot operated valves?"
+  language: en
+  document: atos-p005-en
+  pages: [2]
+  answer_values: ["M12"]
+  evidence: "M 12 on the mounting surface drawing next to ISO code 4401-08-08-0-05"
+  category: drawing
+  verified: visual
+- id: q135
+  question: "What is the largest horizontal hole coordinate on the ISO 4401-10 mounting surface?"
+  language: en
+  document: atos-p005-en
+  pages: [2]
+  answer_values: ["190,5"]
+  evidence: "41,3 / 76,2 / 82,5 / 114,3 / 147,6 / 168,3 / 190,5 on the drawing next to ISO code 4401-10-09-0-05"
+  category: drawing
+  verified: visual
+- id: q136
+  question: "Quel diamètre maximal les orifices P, A, B et T peuvent-ils avoir sur le plan de pose de la valve proportionnelle DPZO taille 8 ?"
+  language: fr
+  document: atos-p005-en
+  pages: [2]
+  answer_values: ["Ø 50", "DPZO-*-8*"]
+  evidence: "4401-10-09-0-05 P, A, B, T = Ø 50 max X, Y, L = Ø 11,2 max — DPZO-*-8*"
+  category: cross_language
+  verified: text
+- id: q137
+  question: "What mains voltage is shown on the main current circuit diagram of the star-delta combination for a pump?"
+  language: en
+  document: siemens-ce-fe-iii-013-en
+  pages: [10]
+  answer_values: ["400 V AC"]
+  evidence: "Figure 3-2 Wiring of the main current circuit — 400 V AC, L1 L2 L3, Q01, Q11, Q13, Q12, B01"
+  category: drawing
+  verified: visual
+- id: q138
+  question: "What supply voltage feeds the control current circuit with set lower current limit in the star-delta application example?"
+  language: en
+  document: siemens-ce-fe-iii-013-en
+  pages: [11]
+  answer_values: ["24 V DC"]
+  evidence: "Figure 3-3 Control current circuit with set lower current limit — 24 V DC, L+, N"
+  category: drawing
+  verified: visual
+- id: q139
+  question: "Welche Bestellnummer hat das Stromüberwachungsrelais in der Hardwareliste der Stern-Dreieck-Applikation für eine Pumpe?"
+  language: de
+  document: siemens-ce-fe-iii-013-en
+  pages: [9]
+  answer_values: ["3RR2241-1FW30"]
+  evidence: "Current monitoring relay 1 3RR2241-1FW30 Digital"
+  category: cross_language
+  verified: text
+- id: q140
+  question: "An welche Motorklemmen werden L1 und L2 für Linkslauf in der Vorzugsschaltung der Stern-Dreieck-Kombination gelegt?"
+  language: de
+  document: siemens-cd-fe-iii-001-de
+  pages: [7]
+  answer_values: ["L1 an V1", "L2 an U1"]
+  evidence: "Bild 5: Richtige Verbindung der Motorphasen für Linkslauf des Motors — L1 gekreuzt auf V1, L2 gekreuzt auf U1, L3 auf W1"
+  category: drawing
+  verified: visual
+- id: q141
+  question: "Mit welchem Faktor des Motorbemessungsstroms wird das Sternschütz bei Normalanlauf bemessen?"
+  language: de
+  document: siemens-cd-fe-iii-001-de
+  pages: [7]
+  answer_values: ["x 0,33"]
+  evidence: "2.3 Bemessung der Geräte bei Normanlauf Sternschütz: Ie Motor x 0,33"
+  category: table_lookup
+  verified: text
+- id: q142
+  question: "Which wrong terminal assignment also gives clockwise rotation but causes a high changeover current peak when switching from star to delta?"
+  language: en
+  document: siemens-cd-fe-iii-001-de
+  pages: [6]
+  answer_values: ["L1 mit Motorklemmen U1 und W2, L2 mit V1 und U2, L3 mit W1 und V2"]
+  evidence: "Der Motor hat ebenfalls Rechtslauf, wenn die Motorklemmen wie folgt verbunden werden: Phase L1 mit Motorklemmen U1 und W2, L2 mit V1 und U2, L3 mit W1 und V2."
+  category: cross_language
+  verified: text
+- id: q143
+  question: "Welche Bremsfunktionen stehen beim Sanftstarter 3RW44 in Wurzel-3-Schaltung nicht mehr zur Verfügung?"
+  language: de
+  document: siemens-3rw44-de
+  pages: [3]
+  answer_values: ["DC Bremsen", "Kombiniertes Bremsen"]
+  evidence: "In Wurzel-3-Schaltung stehen die Gerätefunktionen DC Bremsen und Kombiniertes Bremsen nicht mehr zur Verfügung."
+  category: prose
+  verified: text
+- id: q144
+  question: "Welche Betriebsmittelkennzeichen tragen Leistungsschalter, Sicherungen und Sanftstarter im Prinzipschaltbild der Wurzel-3-Schaltung?"
+  language: de
+  document: siemens-3rw44-de
+  pages: [3]
+  answer_values: ["Q1", "F3", "Q11"]
+  evidence: "Bild 3-5: Prinzipschaltbild Sanftstarter 3RW44 in Wurzel-3-Schaltung — Q1, F3, Q11, M1"
+  category: drawing
+  verified: visual
+- id: q145
+  question: "On what share of the line current can a soft starter wired inside the motor's delta winding be sized, and how many motor leads does that need?"
+  language: en
+  document: siemens-3rw44-de
+  pages: [2]
+  answer_values: ["58 % des Leiterstroms", "mindestens 6 Motorleitungen"]
+  evidence: "auf den im Motorstrang fließenden Strom (58 % des Leiterstroms) dimensioniert werden. Hierzu sind mindestens 6 Motorleitungen nötig."
+  category: cross_language
+  verified: text
+- id: q146
+  question: "What does warning/fault code 2330 mean on the ACS880-M04 drive?"
+  language: en
+  document: abb-acs880-m04-qig
+  pages: [2]
+  answer_values: ["Earth leakage"]
+  evidence: "A2B3/2330 Earth leakage. A load unbalance that is typically caused by an earth fault in the motor or the motor cable."
+  category: table_lookup
+  verified: text
+- id: q147
+  question: "Quel indice de protection minimum faut-il pour un appareillage posé dans un local exposé à la condensation ou aux éclaboussures ?"
+  language: fr
+  document: legrand-ip-html
+  pages: [1]
+  answer_values: ["IP44 minimum"]
+  evidence: "Un espace soumis à la condensation ou éclaboussure d'eau devra être équipé avec des appareils IP44 minimum, comme certains produits de la gamme Céliane, ou IP55, dans la gamme Plexo."
+  category: html
+  verified: text
+- id: q148
+  question: "Mon coffret électrique fait un bruit de friture : quelle cause simple faut-il vérifier en premier ?"
+  language: fr
+  document: legrand-faq-html
+  pages: [1]
+  answer_values: ["desserrage des bornes à vis"]
+  evidence: "Le courant électrique génère de petites vibrations et de la chaleur, qui peuvent provoquer un desserrage des bornes à vis avec le temps."
+  category: html
+  verified: text
+- id: q149
+  question: "Which subjects does the regulator's landing page on the 1998 work equipment regulations link to?"
+  language: en
+  document: hse-puwer-html
+  pages: [1]
+  answer_values: ["inspection of work equipment", "training and competence", "mobile work equipment"]
+  evidence: "Includes PUWER overview, inspection of work equipment, maintenance of work equipment, training and competence and mobile work equipment."
+  category: html
+  verified: text
+- id: q150
+  question: "Tous les combien faut-il renouveler la formation à l'habilitation électrique d'un salarié ?"
+  language: fr
+  document: inrs-habilitation-faq-html
+  pages: [1]
+  answer_values: ["périodicité de recyclage de la formation de trois ans"]
+  evidence: "L'INRS recommande une périodicité de recyclage de la formation de trois ans (c'est également la durée recommandée dans la norme NF C18-510)."
+  category: html
+  verified: text
+- id: q151
+  question: "What level of protection must a group lockout/tagout give each member of the crew?"
+  language: en
+  document: osha-loto-html
+  pages: [1]
+  answer_values: ["level of protection equivalent to that provided by the implementation of a personal lockout or tagout device"]
+  evidence: "A group lockout/tagout must afford each employee a level of protection equivalent to that provided by the implementation of a personal lockout or tagout device."
+  category: html
+  verified: text
+- id: q152
+  question: "Avec quelle fraction de son couple de démarrage normal un moteur de compresseur démarre-t-il en étoile-triangle ?"
+  language: fr
+  document: atlascopco-wiki-de-html
+  pages: [1]
+  answer_values: ["einem Drittel"]
+  evidence: "Bei einem Stern-Dreieck-Anlauf wird der Motor nur mit einem Drittel seines normalen Anlaufdrehmoments gestartet."
+  category: cross_language
+  verified: text
+- id: q153
+  question: "Welche Bestell-Nr. hat die geschweißte Schwinge mit der Zeichnungsnummer 58.502-01-01 am Frontlader?"
+  language: de
+  document: stoll-robust-f-ersatzteilliste
+  pages: [9]
+  answer_values: ["2489400"]
+  evidence: "1 2489400 Schwinge gsw. Beam welded Brancard soudé 58.502-01-01"
+  category: table_lookup
+  verified: text
+- id: q154
+  question: "Dans l'exercice du premier cas avec poulies de renvoi fixes, quel effort le vérin doit-il fournir pour la charge à soulever ?"
+  language: fr
+  document: eduscol-verin-pptx-fr
+  pages: [4]
+  answer_values: ["350 daN en tirant"]
+  evidence: "Effort à fournir ? | 350 Kg = 350 daN en tirant"
+  category: slide
+  verified: text
+- id: q155
+  question: "Was kosten 100 Gegenmuttern M32x1,5 aus Edelstahl 316L laut Web-Preisliste?"
+  language: de
+  document: rst-preisliste-de
+  pages: [3]
+  answer_values: ["00223299", "1.113,49"]
+  evidence: "00223299 Zubehör GEGENMUTTER 316L/M32x1,5 1.113,49 100"
+  category: multi_page_table
+  verified: text
+- id: q156
+  question: "When must authorized and affected employees be retrained on energy control procedures?"
+  language: en
+  document: nc-loto-pptx
+  pages: [30]
+  answer_values: ["Change in job assignments", "Change in energy control procedures"]
+  evidence: "Retraining for authorized and affected employees Change in job assignments Change in machines, equipment or processes that present new hazards Change in energy control procedures"
+  category: slide
+  verified: text
+- id: a01
+  question: "What is the MTBF of the MEAN WELL RSP-500 enclosed power supply?"
+  language: en
+  document: null
+  pages: []
+  answer_values: []
+  evidence: "RSP-500 does not occur anywhere in the set (search_corpus 'RSP-500': 0 locations)."
+  category: absent
+  verified: text
+- id: a02
+  question: "Welche Lieferzeit gilt für den Lastumschalter 23127000AD?"
+  language: de
+  document: null
+  pages: []
+  answer_values: []
+  evidence: "No delivery time anywhere (search_corpus 'Lieferzeit', 'delivery time': 0 locations)."
+  category: absent
+  verified: text
+- id: a03
+  question: "Mit welchem Anzugsdrehmoment sind die Hauptanschlüsse des Sanftstarters 3RW44 anzuziehen?"
+  language: de
+  document: null
+  pages: []
+  answer_values: []
+  evidence: "The 3RW44 extract holds no torque value (search_corpus 'Anzugsdrehmoment': 0 locations)."
+  category: absent
+  verified: text
+- id: a04
+  question: "Quel est le niveau sonore en dB(A) du contacteur de puissance silencieux 25 A à manette ?"
+  language: fr
+  document: null
+  pages: []
+  answer_values: []
+  evidence: "No sound level anywhere (search_corpus 'dB(A)': 0 locations)."
+  category: absent
+  verified: text
+- id: a05
+  question: "Quel était le prix du kWh en pointe mobile de l'option EJP du tarif réglementé en 2020 ?"
+  language: fr
+  document: null
+  pages: []
+  answer_values: []
+  evidence: "Only the Base and HP/HC options are in the set (search_corpus 'EJP': 0 locations)."
+  category: absent
+  verified: text
+- id: a06
+  question: "Which firmware version is required on the ACS880-M04 drive to use the brake control function?"
+  language: en
+  document: null
+  pages: []
+  answer_values: []
+  evidence: "No firmware version is stated (search_corpus 'firmware version': 0 locations)."
+  category: absent
+  verified: text
+- id: a07
+  question: "Wie viele tödliche Arbeitsunfälle mit Gabelstaplern wurden 2023 in Deutschland gemeldet?"
+  language: de
+  document: null
+  pages: []
+  answer_values: []
+  evidence: "No German accident statistics in the set (search_corpus 'tödlich': 0 locations)."
+  category: absent
+  verified: text
+- id: a08
+  question: "What is the maximum fine in dollars for a willful violation of the lockout/tagout standard?"
+  language: en
+  document: null
+  pages: []
+  answer_values: []
+  evidence: "No penalty amount (search_corpus '$': only 'about $4 for every dollar spent'; 'fine of': 0 locations)."
+  category: absent
+  verified: text
+- id: a09
+  question: "Quelle est la consommation d'air en litres par minute d'un vérin ISO 15552 de diamètre 100 à 6 bar ?"
+  language: fr
+  document: null
+  pages: []
+  answer_values: []
+  evidence: "No air consumption table (search_corpus \"consommation d'air\": 0 locations)."
+  category: absent
+  verified: text
+- id: a10
+  question: "Welche Zolltarifnummer hat der Sammelschienenträger 01004000?"
+  language: de
+  document: null
+  pages: []
+  answer_values: []
+  evidence: "The busbar manufacturer's files carry no customs number (search_corpus 'Zolltarif', 'customs', 'HS code': 0 locations; statistic numbers exist only for another manufacturer's articles)."
+  category: absent
+  verified: text

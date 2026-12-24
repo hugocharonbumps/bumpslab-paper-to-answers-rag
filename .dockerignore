@@ -1,0 +1,8 @@
+.git
+.venv
+.*_cache
+bench
+tests
+atlas_data
+qdrant_data
+.env*

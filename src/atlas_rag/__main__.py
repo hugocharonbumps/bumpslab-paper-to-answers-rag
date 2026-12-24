@@ -1,0 +1,169 @@
+"""``atlas`` — ingest documents, search them, serve the HTTP API.
+
+atlas ingest ./documents            a file or a folder (recursive)
+atlas sync ./documents [--prune]    same, and report or drop what left the folder
+atlas search "M8 tightening torque"
+atlas serve --port 8000
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import ipaddress
+import json
+import os
+import sys
+from pathlib import Path
+
+from atlas_rag.config import get_settings
+from atlas_rag.ingestion.pipeline import (
+    IngestionError,
+    collect_files,
+    delete_document,
+    documents_outside,
+    ingest_file,
+    open_workspace,
+    search,
+)
+from atlas_rag.utils.logging import configure_logging
+
+
+def collect(paths: list[Path]) -> list[tuple[Path, str]]:
+    """:func:`collect_files`, ending the command on a path that does not exist."""
+    try:
+        return collect_files(paths)
+    except FileNotFoundError as exc:
+        raise SystemExit(f"not found: {exc}") from exc
+
+
+async def _ingest(
+    paths: list[Path], tenant: str | None, *, force: bool = False, prune: bool | None = None
+) -> int:
+    """Ingest ``paths``.
+
+    With ``prune`` set (the ``sync`` command), the documents of the corpus that
+    are no longer among them are reported (``False``) or removed (``True``).
+    """
+    files = collect(paths)
+    if not files and prune is None:
+        print("nothing to ingest", file=sys.stderr)
+        return 1
+    ws = await open_workspace(get_settings(), tenant_id=tenant)
+    failed = unchanged = 0
+    try:
+        for index, (path, name) in enumerate(files, start=1):
+            try:
+                report = await ingest_file(path, ws, name=name, force=force)
+            except IngestionError as exc:
+                failed += 1
+                print(f"[{index}/{len(files)}] FAILED {name} at {exc.stage}: {exc}")
+                continue
+            if report.unchanged:
+                unchanged += 1
+                print(f"[{index}/{len(files)}] {name}: unchanged")
+                continue
+            notes = f", {len(report.warnings)} warning(s)" if report.warnings else ""
+            print(
+                f"[{index}/{len(files)}] {name}: {report.pages} page(s), "
+                f"{report.chunks} extract(s), {report.duration_s}s{notes}"
+            )
+            for warning in report.warnings:
+                print(f"    warning: {warning}")
+        print(f"{len(files) - failed - unchanged} ingested, {unchanged} unchanged, {failed} failed")
+        if prune is not None:
+            gone = await documents_outside({name for _path, name in files}, ws)
+            for slug, file_path in gone:
+                if prune:
+                    await delete_document(slug, ws)
+                print(f"{'removed' if prune else 'no longer in the folder'}: {file_path}")
+            if gone and not prune:
+                print(f"{len(gone)} document(s) kept; run again with --prune to remove them")
+    finally:
+        await ws.close()
+    return 1 if failed else 0
+
+
+async def _search(query: str, tenant: str | None, top_n: int | None, as_json: bool) -> int:
+    ws = await open_workspace(get_settings(), tenant_id=tenant)
+    try:
+        result = await asyncio.to_thread(search, query, ws, top_n=top_n)
+    finally:
+        await ws.close()
+    if as_json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+    if not result["hits"]:
+        print("no result")
+    for hit in result["hits"]:
+        print(f"{hit['citation']}  score {hit['score']}")
+        print("    " + " ".join(hit["text"].split())[:300])
+    return 0
+
+
+def is_loopback(host: str) -> bool:
+    """Whether ``host`` only accepts connections from this machine."""
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _serve(host: str, port: int, tenant: str | None) -> int:
+    import uvicorn
+
+    from atlas_rag.api import build_app
+
+    api_key = os.environ.get("ATLAS_API_KEY") or None
+    if not api_key and not is_loopback(host):
+        # Without a key the API is open: only listen on the local machine.
+        print(
+            f"refusing to listen on {host} without ATLAS_API_KEY: set it, or use --host 127.0.0.1",
+            file=sys.stderr,
+        )
+        return 2
+    uvicorn.run(build_app(get_settings(), api_key=api_key, tenant_id=tenant), host=host, port=port)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the ``atlas`` command line and return its exit code."""
+    parser = argparse.ArgumentParser(prog="atlas", description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--tenant",
+        default=os.environ.get("ATLAS_TENANT_ID"),
+        help="tenant to work in (default: $ATLAS_TENANT_ID, else the default tenant)",
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    ingest = commands.add_parser("ingest", help="ingest files or folders")
+    ingest.add_argument("paths", nargs="+", type=Path, help="files, or folders read recursively")
+    ingest.add_argument("--force", action="store_true", help="redo unchanged files too")
+    sync = commands.add_parser("sync", help="make the corpus match a folder")
+    sync.add_argument("folder", type=Path, help="the folder the corpus must match")
+    sync.add_argument("--prune", action="store_true", help="remove documents gone from it")
+    find = commands.add_parser("search", help="search the corpus")
+    find.add_argument("query", help="the question, in any language")
+    find.add_argument("--top", type=int, default=None, help="number of extracts returned")
+    find.add_argument("--json", action="store_true", help="print the full result as JSON")
+    serve = commands.add_parser("serve", help="serve the HTTP API")
+    serve.add_argument("--host", default="127.0.0.1", help="address to listen on")
+    serve.add_argument("--port", type=int, default=8000, help="port to listen on")
+    args = parser.parse_args(argv)
+
+    configure_logging()
+    if args.command == "ingest":
+        return asyncio.run(_ingest(args.paths, args.tenant, force=args.force))
+    if args.command == "sync":
+        if not args.folder.is_dir():
+            print(f"not a folder: {args.folder}", file=sys.stderr)
+            return 2
+        return asyncio.run(_ingest([args.folder], args.tenant, prune=args.prune))
+    if args.command == "search":
+        return asyncio.run(_search(args.query, args.tenant, args.top, args.json))
+    return _serve(args.host, args.port, args.tenant)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

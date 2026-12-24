@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Tool caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Secrets: only env.example is tracked.
+.env*
+!env.example
+
+# Local data written by `atlas ingest` and `atlas serve`.
+atlas_data/
+qdrant_data/
+*.db
+*.db-*
+
+*.log
