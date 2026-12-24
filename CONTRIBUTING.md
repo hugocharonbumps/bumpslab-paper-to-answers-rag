@@ -42,6 +42,11 @@ when LibreOffice is not installed.
 - [Conventional Commits](https://www.conventionalcommits.org/) for commit
   messages (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`).
 
+## Working with an agent
+
+[CLAUDE.md](CLAUDE.md) gives an AI coding agent the same rules in the form it
+reads at the start of a session. Keep the two files in agreement.
+
 ## Where things are
 
 See [docs/architecture.md](docs/architecture.md).

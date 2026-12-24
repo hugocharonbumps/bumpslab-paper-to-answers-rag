@@ -102,6 +102,9 @@ _PAYLOAD_INDEXES: list[tuple[str, PayloadSchemaType | KeywordIndexParams]] = [
 ]
 
 
+#: Points fetched per request by :meth:`QdrantStore.scroll_all`.
+_SCROLL_PAGE = 1000
+
 #: Key of the collection metadata that names the embedder.
 _EMBEDDER_KEY = "embedder"
 
@@ -383,6 +386,35 @@ class QdrantStore:
             hits.append(
                 SearchHit(chunk_id=str(payload.get("chunk_id") or r.id), score=0.0, payload=payload)
             )
+        return hits
+
+    def scroll_all(self, filters: dict[str, Any], max_points: int = 100_000) -> list[SearchHit]:
+        """Return every point matching ``filters``, page after page, unranked.
+
+        Unlike :meth:`scroll` it follows the cursor until the matches are
+        exhausted or ``max_points`` is reached. Points come in storage order,
+        which is not reading order: the caller sorts them.
+        """
+        hits: list[SearchHit] = []
+        offset: Any = None
+        while len(hits) < max_points:
+            results, offset = self.client.scroll(
+                collection_name=self.collection,
+                scroll_filter=_build_filter(filters),
+                limit=min(_SCROLL_PAGE, max_points - len(hits)),
+                offset=offset,
+                with_payload=True,
+                with_vectors=False,
+            )
+            for r in results:
+                payload = dict(r.payload or {})
+                hits.append(
+                    SearchHit(
+                        chunk_id=str(payload.get("chunk_id") or r.id), score=0.0, payload=payload
+                    )
+                )
+            if offset is None or not results:
+                break
         return hits
 
 
