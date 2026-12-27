@@ -8,13 +8,19 @@ services:
       - qdrant_data:/qdrant/storage
 
   atlas:
-    build: .
+    build:
+      context: .
+      args:
+        # `UV_SYNC_ARGS="--extra local"` in .env adds the local models.
+        UV_SYNC_ARGS: ${UV_SYNC_ARGS:-}
     restart: unless-stopped
     depends_on:
       - qdrant
     env_file: .env
     environment:
       QDRANT_URL: http://qdrant:6333
+      # In the volume, so the rules survive a rebuild. The file is optional.
+      HOUSE_RULES_PATH: /data/rules.md
       # The container listens on every interface, so the key is not optional.
       ATLAS_API_KEY: ${ATLAS_API_KEY:?set ATLAS_API_KEY in .env}
     ports:
