@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from starlette.applications import Starlette
+from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
@@ -34,6 +35,7 @@ from atlas_rag.ingestion.pipeline import (
     IngestionError,
     Workspace,
     delete_document,
+    document_path,
     indexed_copy,
     open_workspace,
     process_document,
@@ -41,12 +43,11 @@ from atlas_rag.ingestion.pipeline import (
     search,
 )
 from atlas_rag.retrieval.locate import locate_in_pdf, render_page
+from atlas_rag.storage.corpus_storage import CorpusStorageError
 from atlas_rag.utils.logging import get_logger
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
-
-    from starlette.requests import Request
 
     from atlas_rag.config import Settings
 
@@ -58,6 +59,30 @@ MAX_UPLOAD_BYTES = 200 * 1024 * 1024
 
 def _error(status: int, message: str) -> JSONResponse:
     return JSONResponse({"error": message}, status_code=status)
+
+
+class _BodyTooLarge(Exception):
+    """The request body went over the limit while it was being received."""
+
+
+def _capped(request: Request, limit: int) -> Request:
+    """``request``, whose body stops being read once it is over ``limit`` bytes.
+
+    The declared ``Content-Length`` is no proof of size: a chunked body has
+    none. The bytes are counted as they arrive, before anything is kept.
+    """
+    received = 0
+
+    async def receive() -> Any:
+        nonlocal received
+        message = await request.receive()
+        if message["type"] == "http.request":
+            received += len(message.get("body", b""))
+            if received > limit:
+                raise _BodyTooLarge
+        return message
+
+    return Request(request.scope, receive)
 
 
 def build_app(
@@ -90,7 +115,8 @@ def build_app(
         if not api_key:
             return True
         given = request.headers.get("authorization", "")
-        return hmac.compare_digest(given, f"Bearer {api_key}")
+        # As bytes: compare_digest refuses a str with a non-ASCII character.
+        return hmac.compare_digest(given.encode(), f"Bearer {api_key}".encode())
 
     def guarded(handler: Any) -> Any:
         """Wrap a route: refuse a request without the key, pass the workspace to the rest."""
@@ -109,14 +135,22 @@ def build_app(
 
     async def deposit(request: Request, ws: Workspace) -> JSONResponse:
         """``POST /documents``: store the uploaded file and ingest it in the background."""
-        declared = int(request.headers.get("content-length") or 0)
-        if declared > MAX_UPLOAD_BYTES:
-            return _error(413, f"file larger than {MAX_UPLOAD_BYTES} bytes")
-        form = await request.form()
+        too_large = _error(413, f"file larger than {MAX_UPLOAD_BYTES} bytes")
+        declared = request.headers.get("content-length", "")
+        if declared.isdigit() and int(declared) > MAX_UPLOAD_BYTES:
+            return too_large
+        try:
+            form = await _capped(request, MAX_UPLOAD_BYTES).form()
+        except _BodyTooLarge:
+            return too_large
         upload = form.get("file")
         if upload is None or isinstance(upload, str) or not upload.filename:
             return _error(400, "send the document as multipart field 'file'")
         name = Path(upload.filename).name
+        try:
+            document_path(name)
+        except ValueError:
+            return _error(400, "not a usable file name")
         if Path(name).suffix.lower() not in INGESTIBLE_SUFFIXES:
             return _error(415, f"unsupported file type: {Path(name).suffix or name}")
         data = await upload.read()
@@ -127,7 +161,11 @@ def build_app(
             return JSONResponse(
                 {"document": already.doc_slug, "status": "indexed", "unchanged": True}
             )
-        document_id = await register_document(data, name, ws)
+        try:
+            document_id = await register_document(data, name, ws)
+        except IngestionError as exc:
+            logger.warning("registration_failed", file=name, error=str(exc))
+            return _error(409, f"{name} could not be registered")
         record = await ws.catalog.get_by_id(document_id)
         assert record is not None
 
@@ -144,7 +182,7 @@ def build_app(
         return JSONResponse({"document": record.doc_slug, "status": "pending"}, status_code=202)
 
     async def list_documents(request: Request, ws: Workspace) -> JSONResponse:
-        """``GET /documents``: one page of the catalogue (``page``, ``size``)."""
+        """``GET /documents``: one page of the catalogue (``q``, ``page``, ``page_size``)."""
         try:
             page = max(1, int(request.query_params.get("page", "1")))
             size = min(200, max(1, int(request.query_params.get("page_size", "50"))))
@@ -164,7 +202,12 @@ def build_app(
 
     async def remove_document(request: Request, ws: Workspace) -> JSONResponse:
         """``DELETE /documents/{slug}``: remove the extracts, the file and the catalogue row."""
-        if not await delete_document(request.path_params["slug"], ws):
+        try:
+            deleted = await delete_document(request.path_params["slug"], ws)
+        except CorpusStorageError as exc:
+            logger.warning("deletion_failed", doc_slug=request.path_params["slug"], error=str(exc))
+            return _error(500, "the files of the document could not be deleted; ask again")
+        if not deleted:
             return _error(404, "no such document")
         return JSONResponse({"deleted": request.path_params["slug"]})
 
@@ -193,7 +236,9 @@ def build_app(
         """``POST /search``: the extracts that answer ``query``, each with its citation."""
         try:
             body = await request.json()
-            query = str(body["query"]).strip()
+            if not isinstance(body["query"], str):
+                raise TypeError("query")
+            query = body["query"].strip()
             top_n = int(body["top_n"]) if body.get("top_n") is not None else None
         except (ValueError, KeyError, TypeError):
             return _error(400, 'send {"query": "...", "top_n": 7}')

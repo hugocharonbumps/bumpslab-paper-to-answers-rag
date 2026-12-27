@@ -4,9 +4,8 @@
 row following each stage. This is what makes the core usable on its own: the
 command line and the HTTP API both call it.
 
-It is deliberately not the queue-based worker (``ingestion.queue``): one
-document at a time, no retry, no lease. Enough for a single machine; a
-deployment that ingests for many tenants at once needs the queue.
+One document at a time, no retry, no lease, and no queue: enough for a single
+machine, not for a deployment that ingests for many tenants at once.
 """
 
 from __future__ import annotations
@@ -14,7 +13,6 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import mimetypes
-import os
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -23,9 +21,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from atlas_rag.catalog import DocumentCatalogStore, path_to_slug
+from atlas_rag.catalog import DocumentCatalogStore
+from atlas_rag.catalog.identity import document_id as compute_document_id
 from atlas_rag.catalog.schema import CATALOG_METADATA
 from atlas_rag.catalog.states import DocumentStatus
 from atlas_rag.ingestion.chunker import (
@@ -34,8 +34,8 @@ from atlas_rag.ingestion.chunker import (
     DocumentMeta,
     chunk_document,
     chunk_document_as_images,
-    embedding_text,
     fill_language,
+    served_text,
 )
 from atlas_rag.ingestion.embedder import embed_chunks
 from atlas_rag.ingestion.isolated_parse import parse_document_isolated
@@ -47,8 +47,10 @@ from atlas_rag.storage import QdrantStore, build_client, build_tenant_store
 from atlas_rag.storage.corpus_storage import LocalCorpusStorage, build_corpus_storage
 from atlas_rag.storage.tenant_scoped_corpus_storage import (
     TenantScopedCorpusStorage,
+    page_raster_relative_folder,
     page_raster_relative_path,
 )
+from atlas_rag.utils.citations import format_citation
 from atlas_rag.utils.logging import get_logger
 
 if TYPE_CHECKING:
@@ -61,7 +63,6 @@ if TYPE_CHECKING:
 
 logger = get_logger(__name__)
 
-DEFAULT_DATABASE_URL = "sqlite+aiosqlite:///./atlas_data/atlas.db"
 DEFAULT_FILES_DIR = Path("./atlas_data/files")
 
 #: What ``ingest`` picks up when handed a directory.
@@ -108,15 +109,13 @@ class Workspace:
         await self.engine.dispose()
 
 
-async def open_workspace(
-    settings: Settings, *, tenant_id: str | None = None, database_url: str | None = None
-) -> Workspace:
+async def open_workspace(settings: Settings, *, tenant_id: str | None = None) -> Workspace:
     """Open the vector store, the catalogue and the file storage, creating them.
 
     Refuses a collection another embedder filled (see
     ``QdrantStore.verify_embedder``).
     """
-    tenant_id = tenant_id or os.environ.get("ATLAS_TENANT_ID") or settings.default_tenant_id
+    tenant_id = tenant_id or settings.atlas_tenant_id or settings.default_tenant_id
     embedder = get_embedder(settings)
     qdrant = QdrantStore(
         client=build_client(settings),
@@ -128,7 +127,7 @@ async def open_workspace(
     qdrant.ensure_collection()
     qdrant.verify_embedder()
 
-    url = to_async_url(database_url or os.environ.get("DATABASE_URL") or DEFAULT_DATABASE_URL)
+    url = to_async_url(settings.database_url)
     if url.startswith("sqlite") and ":///" in url:
         Path(url.split(":///", 1)[1]).parent.mkdir(parents=True, exist_ok=True)
     engine = create_async_engine(url)
@@ -194,21 +193,28 @@ async def register_document(data: bytes, name: str, ws: Workspace) -> uuid.UUID:
         name: Its path relative to the corpus (``manuals/pump.pdf``) or its
             bare name. See :func:`document_path`.
         ws: The open workspace.
+
+    Raises:
+        IngestionError: If the catalogue refuses the row (stage ``register``).
     """
     relative = document_path(name)
     filename = relative.rsplit("/", 1)[-1]
     key = ws.storage.scoped_key(f"documents/{relative}")
     await asyncio.to_thread(ws.storage.write_bytes, key, data)
-    return await ws.catalog.upsert_document(
-        storage_key=key,
-        file_path=relative,
-        filename=filename,
-        title=Path(filename).stem,
-        media_type=mimetypes.guess_type(filename)[0],
-        byte_size=len(data),
-        content_sha256=hashlib.sha256(data).hexdigest(),
-        status=DocumentStatus.PENDING,
-    )
+    try:
+        return await ws.catalog.upsert_document(
+            storage_key=key,
+            file_path=relative,
+            filename=filename,
+            title=Path(filename).stem,
+            media_type=mimetypes.guess_type(filename)[0],
+            byte_size=len(data),
+            content_sha256=hashlib.sha256(data).hexdigest(),
+            status=DocumentStatus.PENDING,
+        )
+    except SQLAlchemyError as exc:
+        # One document that cannot be registered fails alone, not the whole run.
+        raise IngestionError(f"cannot register {relative}: {exc}", stage="register") from exc
 
 
 def _persist_page_images(chunks: list[Chunk], ws: Workspace, report: IngestReport) -> None:
@@ -306,8 +312,17 @@ def _run_stages(
     with tempfile.TemporaryDirectory(prefix="atlas-ingest-") as workdir:
         images = Path(workdir) / "images"
         try:
-            parse = parse_document_isolated if isolated else parse_document
-            parsed = parse(source, image_out_dir=images, pdf_engine=settings.pdf_engine)
+            if isolated:
+                parsed = parse_document_isolated(
+                    source,
+                    image_out_dir=images,
+                    pdf_engine=settings.pdf_engine,
+                    timeout_s=settings.ingestion_parse_timeout_s or None,
+                )
+            else:
+                parsed = parse_document(
+                    source, image_out_dir=images, pdf_engine=settings.pdf_engine
+                )
         except Exception as exc:
             raise IngestionError(f"parse failed: {exc}", stage="parse") from exc
         report.pages = parsed.metadata.total_pages
@@ -337,7 +352,9 @@ def _run_stages(
     rows = []
     for item in embedded:
         payload = item.chunk.metadata.model_dump(mode="json")
-        payload["text"] = embedding_text(item.chunk)
+        # What is served. The vision description stays in its own field, where
+        # the reranker reads it and no interface does.
+        payload["text"] = served_text(item.chunk)
         rows.append((item.chunk.metadata.chunk_id, item.vector, item.sparse, payload))
     return rows
 
@@ -358,18 +375,22 @@ async def process_document(
         IngestionError: At the stage that failed; the catalogue row is marked
             ``failed`` with the cause.
     """
-    record = await ws.catalog.get_by_id(document_id)
-    if record is None:
-        raise IngestionError(f"document {document_id} is not in the catalogue", stage="register")
-    report = IngestReport(doc_slug=record.doc_slug, filename=record.filename)
-    doc_meta = DocumentMeta(
-        document_id=str(record.id),
-        doc_slug=record.doc_slug,
-        filename=record.filename,
-        file_path=record.file_path,
-    )
     started = time.perf_counter()
     async with ws.lock:
+        # Read under the lock: the document may have been deleted while this
+        # call waited for its turn.
+        record = await ws.catalog.get_by_id(document_id)
+        if record is None:
+            raise IngestionError(
+                f"document {document_id} is not in the catalogue", stage="register"
+            )
+        report = IngestReport(doc_slug=record.doc_slug, filename=record.filename)
+        doc_meta = DocumentMeta(
+            document_id=str(record.id),
+            doc_slug=record.doc_slug,
+            filename=record.filename,
+            file_path=record.file_path,
+        )
         await ws.catalog.update_status(record.id, status=DocumentStatus.PARSING)
         with tempfile.TemporaryDirectory(prefix="atlas-source-") as holder:
             if source is None:
@@ -382,9 +403,11 @@ async def process_document(
                     _run_stages, source, doc_meta, ws, report, isolated=isolated
                 )
                 # Replace, never add: a re-ingested document must not keep the
-                # extracts of its previous reading.
-                ws.store.delete_by_document(str(record.id))
-                report.chunks = ws.store.upsert_chunks(rows)
+                # extracts of its previous reading. Off the event loop, like
+                # every other blocking call: a large document takes a while.
+                report.chunks = await asyncio.to_thread(
+                    ws.store.replace_document, str(record.id), rows
+                )
             except Exception as exc:
                 stage = exc.stage if isinstance(exc, IngestionError) else "store"
                 await ws.catalog.update_status(
@@ -421,8 +444,10 @@ async def indexed_copy(data: bytes, name: str, ws: Workspace) -> IngestReport | 
     ingestion did not finish: all three need the document to be processed.
     """
     relative = document_path(name)
-    record = await ws.catalog.get_document_record(path_to_slug(relative))
-    if record is None or record.file_path != relative:
+    # By id, not by slug: two paths can share a slug stem (see ``_slug_for``).
+    key = ws.storage.scoped_key(f"documents/{relative}")
+    record = await ws.catalog.get_by_id(compute_document_id(ws.tenant_id, key))
+    if record is None:
         return None
     if record.status != DocumentStatus.INDEXED:
         return None
@@ -495,16 +520,27 @@ async def documents_outside(names: set[str], ws: Workspace) -> list[tuple[str, s
 
 
 async def delete_document(doc_slug: str, ws: Workspace) -> bool:
-    """Remove a document everywhere: extracts, file, catalogue row."""
-    record = await ws.catalog.get_document_record(doc_slug)
-    if record is None:
-        return False
-    ws.store.delete_by_document(str(record.id))
-    try:
+    """Remove a document everywhere: extracts, file, page images, catalogue row.
+
+    Waits for the ingestion in progress, so that a document deleted while it is
+    being read does not come back once its extracts are written.
+
+    Returns:
+        False when no document has this slug.
+
+    Raises:
+        CorpusStorageError: If a file cannot be deleted. The catalogue row is
+            kept, so the deletion can be asked again.
+    """
+    async with ws.lock:
+        record = await ws.catalog.get_document_record(doc_slug)
+        if record is None:
+            return False
+        await asyncio.to_thread(ws.store.delete_by_document, str(record.id))
         await asyncio.to_thread(ws.storage.delete, record.storage_key)
-    except Exception as exc:
-        logger.warning("document_file_not_deleted", doc_slug=doc_slug, error=str(exc))
-    return await ws.catalog.delete_by_id(record.id)
+        images = ws.storage.scoped_key(page_raster_relative_folder(str(record.id)))
+        await asyncio.to_thread(ws.storage.delete_prefix, images)
+        return await ws.catalog.delete_by_id(record.id)
 
 
 def read_source(file_path: str, ws: Workspace) -> bytes:
@@ -559,7 +595,7 @@ def search(
         page = payload.get("page_number")
         hits.append(
             {
-                "citation": f"[{filename}, page {page}]",
+                "citation": format_citation(filename, page),
                 "document": payload.get("doc_slug"),
                 "filename": filename,
                 "page": page,

@@ -52,6 +52,23 @@ async def test_fabricated_citation_is_reported_unresolved() -> None:
     assert "[ghost.pdf, page 9]" in summary
 
 
+async def test_a_citation_the_server_forgot_is_not_called_made_up() -> None:
+    registry = CitationRegistry(max_per_session=1)
+    registry.record(_TENANT, _SESSION, ["[devis.pdf, page 1]", "[devis.pdf, page 2]"])
+
+    result = await verify_answer(
+        {"text": "Prix [devis.pdf, page 1], délai [devis.pdf, page 2]."},
+        tenant_id=_TENANT,
+        session_key=_SESSION,
+        registry=registry,
+    )
+
+    statuses = [c["status"] for c in result.structured_content["citations"]]
+    assert statuses == ["undetermined", "verified"]
+    summary = result.content[0].text
+    assert "UNDETERMINED" in summary and "match NO extract" not in summary
+
+
 async def test_empty_pool_is_reported_undetermined() -> None:
     """A session that was served nothing gets neither "all match" nor "no match"."""
     registry = CitationRegistry()

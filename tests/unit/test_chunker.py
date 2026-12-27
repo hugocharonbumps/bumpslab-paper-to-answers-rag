@@ -19,6 +19,7 @@ from atlas_rag.ingestion import (
     chunk_document,
     chunk_document_as_images,
     embedding_text,
+    served_text,
 )
 
 
@@ -59,7 +60,6 @@ def test_schema_only_page_becomes_image_page() -> None:
     chunks = chunk_document(parsed, ingestion_id="test", doc_meta=_meta())
     assert len(chunks) == 1
     assert chunks[0].metadata.chunk_type == "image_page"
-    assert chunks[0].metadata.has_image is True
     assert chunks[0].metadata.image_path == "/tmp/page_001.png"
 
 
@@ -106,7 +106,6 @@ def test_mixed_page_dual_indexes_text_plus_supplementary_chunk() -> None:
     assert "text" in types, "expected granular text chunks for the prose"
     assert types.count("mixed") == 1, "expected exactly one supplementary mixed chunk"
     mixed = next(c for c in chunks if c.metadata.chunk_type == "mixed")
-    assert mixed.metadata.has_image is True
     assert mixed.metadata.image_path == "/tmp/page_001.png"
     assert mixed.metadata.page_number == 1
 
@@ -332,7 +331,7 @@ def test_chunk_document_requires_doc_meta() -> None:
         [ParsedPage(page_number=1, text="Caractéristiques techniques.", has_images=False)]
     )
     with pytest.raises(TypeError):
-        chunk_document(parsed, ingestion_id="run")  # type: ignore[call-arg]
+        chunk_document(parsed, ingestion_id="run")
 
 
 def test_chunk_document_needs_only_the_identity_fields() -> None:
@@ -492,9 +491,7 @@ def test_embedding_text_never_returns_a_header_alone() -> None:
     """A chunk without text is not indexed under its document header alone."""
     parsed = _make_parsed([ParsedPage(page_number=1, text="   ", has_images=False)])
     chunks = chunk_document(parsed, ingestion_id="run", doc_meta=_drawing_meta())
-    for chunk in chunks:
-        if chunk.metadata.chunk_type not in ("image_page", "mixed"):
-            assert embedding_text(chunk).strip() != build_visual_header(chunk.metadata).strip()
+    assert chunks == [], "a blank page gives no extract, so no header is indexed alone"
 
 
 def test_visual_chunks_always_have_a_real_page_number() -> None:
@@ -510,7 +507,9 @@ def test_visual_chunks_always_have_a_real_page_number() -> None:
             )
         ]
     )
-    for chunk in chunk_document(parsed, ingestion_id="run", doc_meta=_drawing_meta()):
+    chunks = chunk_document(parsed, ingestion_id="run", doc_meta=_drawing_meta())
+    assert chunks
+    for chunk in chunks:
         assert chunk.metadata.page_number >= 1
 
 
@@ -565,7 +564,7 @@ def test_a_heading_after_content_titles_the_next_chunk_not_this_one() -> None:
     page_two = [c for c in chunks if c.metadata.page_number == 2]
     assert page_one and page_two
 
-    assert page_one[0].metadata.section_title is None
+    assert page_one[0].metadata.section_path == []
     assert page_two[0].metadata.section_path == ["Matière"]
 
 
@@ -612,25 +611,6 @@ def test_section_path_pops_back_to_the_right_level() -> None:
     assert tracker.path == ["Annexes"]
 
 
-def test_section_title_is_always_the_leaf_of_the_path() -> None:
-    chunks = chunk_document(
-        _make_parsed(
-            [
-                ParsedPage(
-                    page_number=1,
-                    text="# Spécifications\n\n## Cotes\n\nLe diamètre est de 12 mm.\n",
-                    has_images=False,
-                )
-            ]
-        ),
-        doc_meta=_meta(),
-    )
-    assert chunks
-    for chunk in chunks:
-        meta = chunk.metadata
-        assert meta.section_title == (meta.section_path[-1] if meta.section_path else None)
-
-
 def test_a_document_without_headings_has_no_section() -> None:
     chunks = chunk_document(
         _make_parsed(
@@ -641,7 +621,6 @@ def test_a_document_without_headings_has_no_section() -> None:
     assert chunks
     for chunk in chunks:
         assert chunk.metadata.section_path == []
-        assert chunk.metadata.section_title is None
 
 
 # --- Image fallback ---
@@ -716,3 +695,42 @@ def test_fallback_keeps_only_pages_with_an_image() -> None:
     chunks = chunk_document_as_images(parsed, doc_meta=_meta())
 
     assert [c.metadata.page_number for c in chunks] == [1, 3]
+
+
+# --- What is served: never a model's reading ---
+
+
+def _visual_chunk(text: str) -> Chunk:
+    parsed = _make_parsed(
+        [
+            ParsedPage(
+                page_number=1,
+                text=text,
+                image_path=Path("/tmp/page_001.png"),
+                has_images=True,
+                total_image_area_ratio=0.85,
+            )
+        ]
+    )
+    return chunk_document(parsed, ingestion_id="run", doc_meta=_drawing_meta())[0]
+
+
+def test_the_vision_description_is_indexed_and_not_served() -> None:
+    chunk = _visual_chunk("<!-- image -->\n\nÉchelle 1:2")
+    chunk.metadata.vision_description = "Relais K3 câblé sur la borne X1."
+    assert "Relais K3" in embedding_text(chunk)
+    served = served_text(chunk)
+    assert "Relais K3" not in served
+    assert "Échelle 1:2" in served, "the text read on the page is still served"
+    assert "D-2024-0142" in served, "and so is the document header"
+
+
+def test_a_described_page_without_text_serves_no_text() -> None:
+    chunk = _visual_chunk("<!-- image -->")
+    chunk.metadata.vision_description = "Relais K3 câblé sur la borne X1."
+    assert served_text(chunk) == ""
+
+
+def test_without_a_description_the_served_text_is_the_indexed_text() -> None:
+    chunk = _visual_chunk("<!-- image -->\n\nÉchelle 1:2")
+    assert served_text(chunk) == embedding_text(chunk)

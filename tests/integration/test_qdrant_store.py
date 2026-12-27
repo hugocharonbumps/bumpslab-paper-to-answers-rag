@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import random
+import uuid
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from qdrant_client import QdrantClient
@@ -24,6 +25,16 @@ if TYPE_CHECKING:
 def _rand_vector(dim: int = 1024, seed: int | None = None) -> list[float]:
     rng = random.Random(seed)
     return [rng.uniform(-1.0, 1.0) for _ in range(dim)]
+
+
+def _upsert(store: QdrantStore, rows: list[Any]) -> int:
+    """Write ``(chunk_id, dense, sparse, payload)`` rows; a point id must be a UUID."""
+    return store.upsert_points(
+        [
+            (str(uuid.uuid5(uuid.NAMESPACE_URL, chunk_id)), chunk_id, dense, sparse, payload)
+            for chunk_id, dense, sparse, payload in rows
+        ]
+    )
 
 
 @pytest.fixture
@@ -72,7 +83,7 @@ def test_upsert_and_search_round_trip(store: QdrantStore) -> None:
             },
         ),
     ]
-    n = store.upsert_chunks(rows)
+    n = _upsert(store, rows)
     assert n == 2
     assert store.count() == 2
 
@@ -98,7 +109,7 @@ def test_filter_narrows_results(store: QdrantStore) -> None:
         )
         for i in range(6)
     ]
-    store.upsert_chunks(rows)
+    _upsert(store, rows)
 
     table_only = store.search(
         _rand_vector(seed=99),
@@ -112,8 +123,8 @@ def test_filter_narrows_results(store: QdrantStore) -> None:
 def test_chunk_id_preserved_across_upsert(store: QdrantStore) -> None:
     """The slug chunk id is returned although Qdrant point ids are UUIDs."""
     chunk_id = "doc-zzz-p007-c003"
-    store.upsert_chunks(
-        [(chunk_id, _rand_vector(seed=42), None, {"chunk_type": "text", "language": "fr"})]
+    _upsert(
+        store, [(chunk_id, _rand_vector(seed=42), None, {"chunk_type": "text", "language": "fr"})]
     )
     hits = store.search(_rand_vector(seed=42), top_k=1)
     assert hits[0].chunk_id == chunk_id
@@ -150,7 +161,7 @@ def test_hybrid_search_uses_both_branches(store: QdrantStore) -> None:
             },
         ),
     ]
-    store.upsert_chunks(rows)
+    _upsert(store, rows)
 
     hits = store.hybrid_search(
         dense_vector=target_dense,
@@ -174,9 +185,7 @@ def _visual_chunk(chunk_id: str, *, reference: str) -> Chunk:
             page_number=1,
             chunk_type="image_page",
             language="fr",
-            char_count=14,
             token_count=4,
-            has_image=True,
             image_path="/tmp/page_001.png",
             created_at=now,
             updated_at=now,
@@ -197,7 +206,6 @@ def _text_chunk(chunk_id: str, text: str) -> Chunk:
             page_number=1,
             chunk_type="text",
             language="fr",
-            char_count=len(text),
             token_count=max(1, len(text) // 4),
             created_at=now,
             updated_at=now,
@@ -234,7 +242,7 @@ def test_image_page_is_found_by_its_reference_through_the_sparse_branch(store: Q
                 {**c.metadata.model_dump(mode="json"), "text": embedding_text(c)},
             )
         )
-    store.upsert_chunks(rows)
+    _upsert(store, rows)
 
     query_dense = _rand_vector(seed=1)  # close to the noise, far from the plan
     sv_q = bm25.encode("plan D-2024-0142 cotes tolérances")
@@ -250,7 +258,8 @@ def test_image_page_is_found_by_its_reference_through_the_sparse_branch(store: Q
 def test_hybrid_search_falls_back_to_dense_when_sparse_empty(store: QdrantStore) -> None:
     """Without a sparse vector, hybrid search behaves like dense search."""
     target = _rand_vector(seed=50)
-    store.upsert_chunks(
+    _upsert(
+        store,
         [
             (
                 "c-only",
@@ -258,7 +267,7 @@ def test_hybrid_search_falls_back_to_dense_when_sparse_empty(store: QdrantStore)
                 None,
                 {"document_filename": "x.pdf", "page_number": 1, "chunk_type": "text"},
             )
-        ]
+        ],
     )
     hits = store.hybrid_search(
         dense_vector=target,

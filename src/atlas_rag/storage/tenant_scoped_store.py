@@ -103,6 +103,38 @@ class TenantScopedStore:
         ]
         return self._store.upsert_points(points, batch_size=batch_size)
 
+    def replace_document(
+        self,
+        document_id: str,
+        embedded: list[
+            tuple[str, list[float], tuple[list[int], list[float]] | None, dict[str, Any]]
+        ],
+        batch_size: int = 64,
+    ) -> int:
+        """Write the extracts of ``document_id`` and drop those it no longer has.
+
+        The new extracts are written first and the leftovers of the previous
+        reading deleted after: the document stays searchable all along, and a
+        write that fails leaves the previous reading in place.
+
+        Args:
+            document_id: Value of the ``document_id`` payload field.
+            embedded: ``(chunk_id, dense, sparse or None, payload)`` tuples.
+            batch_size: Points sent per request.
+
+        Returns:
+            The number of points written.
+        """
+        written = self.upsert_chunks(embedded, batch_size=batch_size)
+        kept = {chunk_id for chunk_id, _dense, _sparse, _payload in embedded}
+        stale = [
+            _tenant_point_id(self.tenant_id, hit.chunk_id)
+            for hit in self.scroll_all({"document_id": document_id})
+            if hit.chunk_id not in kept
+        ]
+        self._store.delete_points(stale)
+        return written
+
     def delete_by_document(self, document_id: str, *, dry_run: bool = False) -> int:
         """Delete every point of ``document_id`` within this tenant.
 

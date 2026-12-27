@@ -31,7 +31,7 @@ async def _add(store: DocumentCatalogStore, path: str, **fields: object) -> uuid
         "filename": filename,
         "title": filename.rsplit(".", 1)[0],
     }
-    return await store.upsert_document(**{**values, **fields})  # type: ignore[arg-type]
+    return await store.upsert_document(**{**values, **fields})
 
 
 # ── Slugs and search blobs ───────────────────────────────────────────
@@ -99,7 +99,7 @@ async def test_depositing_again_updates_the_same_row(
     store = DocumentCatalogStore(catalog_session_factory, "acme")
     first = await _add(store, "pump.pdf", content_sha256="a" * 64)
     await store.update_status(first, status=DocumentStatus.FAILED, error="parse: boom")
-    created = (await store.get_document("pump")).created_at  # type: ignore[union-attr]
+    created = (await store.get_document("pump")).created_at
 
     second = await _add(store, "pump.pdf", content_sha256="b" * 64)
     assert second == first
@@ -108,13 +108,13 @@ async def test_depositing_again_updates_the_same_row(
     assert document is not None
     assert document.status is DocumentStatus.PENDING and document.error is None
     assert document.created_at == created
-    assert (await store.get_by_id(first)).content_sha256 == "b" * 64  # type: ignore[union-attr]
+    assert (await store.get_by_id(first)).content_sha256 == "b" * 64
 
 
 async def test_status_changes_are_recorded(catalog_session_factory: async_sessionmaker) -> None:
     store = DocumentCatalogStore(catalog_session_factory, "acme")
     doc_id = await _add(store, "pump.pdf")
-    before = (await store.get_document("pump")).updated_at  # type: ignore[union-attr]
+    before = (await store.get_document("pump")).updated_at
 
     await store.update_status(doc_id, status=DocumentStatus.FAILED, error="embed: down")
     failed = await store.get_document("pump")

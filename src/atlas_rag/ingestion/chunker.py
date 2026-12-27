@@ -12,7 +12,8 @@ from __future__ import annotations
 import re
 import uuid
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Literal
+from functools import lru_cache
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -119,18 +120,13 @@ class ChunkMetadata(BaseModel):
     #: stays in force across pages until a heading of the same or a higher
     #: level. Empty when no heading precedes the chunk.
     section_path: list[str] = Field(default_factory=list)
-    #: The last element of :attr:`section_path`, or ``None``.
-    section_title: str | None = None
     chunk_type: ChunkType
     language: str | None = None
-    ocr_confidence: float | None = None
     #: The vision model's reading of a visual chunk, as a paragraph. ``None``
     #: until a vision stage sets it. Part of the indexed text
-    #: (:func:`embedding_text`).
+    #: (:func:`embedding_text`), never of the served text (:func:`served_text`).
     vision_description: str | None = None
-    char_count: int
     token_count: int
-    has_image: bool = False
     #: The page image on the local disk. Valid only during the ingestion run
     #: that produced it; use :attr:`image_key` to find the image afterwards.
     image_path: str | None = None
@@ -202,7 +198,9 @@ def has_header(chunk_type: str, text: str) -> bool:
 
 
 def embedding_text(chunk: Chunk) -> str:
-    """Return the text used for embedding, keyword indexing and reranking.
+    """Return the text an extract is found by: embedding and keyword indexing.
+
+    It is not what an interface serves: see :func:`served_text`.
 
     Visual chunks get the document header, then the vision description when
     there is one, then the page text without the image placeholders. Tables
@@ -222,6 +220,23 @@ def embedding_text(chunk: Chunk) -> str:
     if parts:
         return "\n\n".join(parts)
     return chunk.text or ""
+
+
+def served_text(chunk: Chunk) -> str:
+    """Return the text an interface serves as the content of the extract.
+
+    It is :func:`embedding_text` without the vision description. A model's
+    reading of a page can be wrong, so it helps to find the page and is never
+    given as content: the host reads the page image. A described page with no
+    text of its own has no served text.
+    """
+    if not chunk.metadata.vision_description:
+        return embedding_text(chunk)
+    body = _IMAGE_PLACEHOLDER_RE.sub("", chunk.text or "").strip()
+    if not body:
+        return ""
+    header = build_visual_header(chunk.metadata)
+    return f"{header}\n\n{body}" if header else body
 
 
 #: Minimum number of characters before a language is detected. Below roughly
@@ -264,15 +279,28 @@ def fill_language(chunks: list[Chunk]) -> str | None:
     return language
 
 
-def _count_tokens(text: str) -> int:
-    """Approximate token count (tiktoken ``cl100k_base``, else characters / 4)."""
+@lru_cache(maxsize=1)
+def _token_encoder() -> Any | None:
+    """The ``cl100k_base`` encoder, or ``None`` when it cannot be loaded.
+
+    Loaded once: tiktoken fetches its vocabulary on first use, and a machine
+    without network must not try again for every piece of text.
+    """
     try:
         import tiktoken
 
-        enc = tiktoken.get_encoding("cl100k_base")
-        return len(enc.encode(text))
-    except Exception:  # pragma: no cover
+        return tiktoken.get_encoding("cl100k_base")
+    except Exception as exc:
+        logger.warning("token_encoder_unavailable", error=str(exc), fallback="characters / 4")
+        return None
+
+
+def _count_tokens(text: str) -> int:
+    """Approximate token count (tiktoken ``cl100k_base``, else characters / 4)."""
+    encoder = _token_encoder()
+    if encoder is None:
         return max(1, len(text) // 4)
+    return len(encoder.encode(text))
 
 
 def _is_table_line(line: str) -> bool:
@@ -443,8 +471,9 @@ class TableHeaderTracker:
     much as the search does.
 
     A block inherits the header only if all of these hold: a header is
-    remembered, the block is on a later page, in the same section, and has the
-    same number of columns. A block whose first line reads as a header is
+    remembered, the block is on the page right after the last page of that
+    table, in the same section, and has the same number of columns. A table
+    met pages later is another table, even with as many columns. A block whose first line reads as a header is
     still a continuation when that line has numbers in the columns that are
     numeric in the remembered table. A table with no numeric column gives
     nothing to compare with, so its continuation inherits only if it starts
@@ -462,7 +491,7 @@ class TableHeaderTracker:
         return bool(
             self._header
             and self._page is not None
-            and page_number > self._page
+            and page_number == self._page + 1
             and tuple(section_path) == self._section
             and lines
             and _reference_column_count(lines) == self._columns
@@ -587,9 +616,21 @@ def head_of(text: str, max_tokens: int = CHUNK_SIZE_TOKENS) -> str:
 _LETTER_RE = re.compile(r"[^\W\d_]")
 
 
+#: A piece without a letter is a page number up to this many digits ("12",
+#: "3/40"). With more it is data: a reference, a dimension, a row of values.
+_PAGE_NUMBER_MAX_DIGITS = 4
+
+
 def has_no_content(piece: str) -> bool:
-    """True for a piece with no letter: a page number, a rule, a placeholder."""
-    return not _LETTER_RE.search(_IMAGE_PLACEHOLDER_RE.sub("", piece))
+    """True for a piece that says nothing: a page number, a rule, a placeholder.
+
+    A piece of digits alone is kept once it is longer than a page number:
+    ``4471-2290`` is a reference, and dropping it would lose it for good.
+    """
+    said = _IMAGE_PLACEHOLDER_RE.sub("", piece)
+    if _LETTER_RE.search(said):
+        return False
+    return sum(char.isdigit() for char in said) <= _PAGE_NUMBER_MAX_DIGITS
 
 
 def is_only_headings(piece: str) -> bool:
@@ -747,13 +788,9 @@ def _build_chunk(
             else None
         ),
         section_path=list(section_path),
-        section_title=section_path[-1] if section_path else None,
         chunk_type=chunk_type,
         language=language,
-        ocr_confidence=page.ocr_confidence,
-        char_count=len(text),
         token_count=_count_tokens(text),
-        has_image=chunk_type in VISUAL_CHUNK_TYPES,
         image_path=(
             str(page.image_path)
             if chunk_type in VISUAL_CHUNK_TYPES and page.image_path is not None
@@ -771,8 +808,6 @@ def chunk_document(
     *,
     doc_meta: DocumentMeta,
     ingestion_id: str | None = None,
-    spreadsheet_rows_per_chunk: int = 1,
-    split_on_headings: bool = True,
 ) -> list[Chunk]:
     """Turn a parsed document into chunks ready for embedding.
 
@@ -783,17 +818,14 @@ def chunk_document(
     - any other page becomes one ``table`` chunk per Markdown table (several
       when the table is large) and ``text`` chunks for the prose around them,
       plus one ``mixed`` chunk when it also carries a significant visual;
-    - a spreadsheet sheet becomes a card and one ``table`` chunk per group of
-      rows.
+    - a spreadsheet sheet becomes a card and one ``table`` chunk per row, so
+      that every row can be retrieved on its own.
 
     Args:
         parsed: Output of ``parse_document``.
         doc_meta: Identity of the document. ``document_id`` is stamped on every
             chunk and prefixes every chunk id.
         ingestion_id: Identifier for this ingestion run; generated if ``None``.
-        spreadsheet_rows_per_chunk: How many rows of a sheet share one extract.
-            ``1`` (the default) makes every row retrievable on its own.
-        split_on_headings: Cut text at its headings before sizing extracts.
 
     Returns:
         The chunks in reading order. Chunk ids are deterministic per document.
@@ -823,7 +855,6 @@ def chunk_document(
                     now=now,
                     doc_meta=doc_meta,
                     document_title=document_title,
-                    rows_per_chunk=spreadsheet_rows_per_chunk,
                 )
             )
             continue
@@ -837,7 +868,6 @@ def chunk_document(
             tracker=tracker,
             table_headers=table_headers,
             document_title=document_title,
-            split_on_headings=split_on_headings,
         )
         chunks.extend(page_chunks)
         # Whatever branch `_chunk_page` took, the next page inherits the last
@@ -864,9 +894,8 @@ def _chunk_sheet(
     now: datetime,
     doc_meta: DocumentMeta,
     document_title: str | None,
-    rows_per_chunk: int,
 ) -> list[Chunk]:
-    """Chunk one spreadsheet sheet: its card, then one extract per group of rows.
+    """Chunk one spreadsheet sheet: its card, then one extract per row.
 
     Every extract is a ``table`` chunk, so it is indexed with the document
     header (:func:`has_header`). Its text starts with the sheet name, the row
@@ -874,7 +903,6 @@ def _chunk_sheet(
     """
     sheet = page.sheet
     assert sheet is not None
-    size = max(1, rows_per_chunk)
 
     def build(text: str, index: int) -> Chunk:
         """Build the chunk of one sheet block."""
@@ -895,11 +923,9 @@ def _chunk_sheet(
         return chunk
 
     chunks = [build(page.text, 0)]
-    for start in range(0, len(sheet.rows), size):
-        rows = sheet.rows[start : start + size]
-        chunk = build(render_rows(sheet, rows), len(chunks))
-        chunk.metadata.row_start = rows[0].number
-        chunk.metadata.row_end = rows[-1].number
+    for row in sheet.rows:
+        chunk = build(render_rows(sheet, [row]), len(chunks))
+        chunk.metadata.row_start = chunk.metadata.row_end = row.number
         chunks.append(chunk)
     return chunks
 
@@ -1010,7 +1036,6 @@ def _chunk_page(
     tracker: SectionTracker,
     table_headers: TableHeaderTracker,
     document_title: str | None,
-    split_on_headings: bool = True,
 ) -> list[Chunk]:
     """Chunk a single page.
 
@@ -1066,8 +1091,10 @@ def _chunk_page(
 
     chunks: list[Chunk] = []
     # Headings met with nothing under them yet: they open the next extract
-    # instead of becoming an extract of their own.
+    # instead of becoming an extract of their own. Those still waiting at the
+    # end of the page become one, so that no heading is lost.
     pending: list[str] = []
+    pending_path: list[str] = []
 
     def emit(text: str, chunk_type: Literal["text", "table"], section_path: list[str]) -> None:
         """Append one chunk, prefixed with the headings waiting for content."""
@@ -1096,15 +1123,18 @@ def _chunk_page(
                 emit(piece, "table", table_path)
             tracker.consume(content)
             continue
-        for piece in _split_text_page(content, by_section=split_on_headings):
+        for piece in _split_text_page(content):
             path = tracker.enter(piece)
             tracker.consume(piece)
             if has_no_content(piece):
                 continue
             if is_only_headings(piece):
                 pending.append(_IMAGE_PLACEHOLDER_RE.sub("", piece).strip())
+                pending_path = path
                 continue
             emit(piece, "text", path)
+    if pending:
+        emit(pending.pop(), "text", pending_path)
     chunk_idx = len(chunks)
 
     if has_significant_visual:

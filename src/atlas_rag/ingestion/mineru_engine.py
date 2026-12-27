@@ -76,6 +76,9 @@ ENV_TIER = "ATLAS_MINERU_TIER"
 _DEFAULT_EXECUTABLE = "mineru-kit"
 _STRUCTURED = "structured_content.json"
 _ERROR_TAIL = 500
+#: Seconds MinerU may take on one document. It is a separate program: stopping
+#: the process that started it would leave it running.
+_TIMEOUT_S = 3600
 
 #: Page furniture: repeated on every page, never part of the content.
 _FURNITURE = frozenset({"page_number", "header", "footer", "page_header", "page_footer"})
@@ -255,7 +258,14 @@ def _run_mineru(path: Path, executable: str, tier: str | None) -> dict[str, Any]
         argv = [executable, "parse", str(path), "-o", str(archive), "-f", "zip"]
         if tier:
             argv += ["--tier", tier]
-        done = subprocess.run(argv, capture_output=True, text=True, check=False)
+        try:
+            done = subprocess.run(
+                argv, capture_output=True, text=True, check=False, timeout=_TIMEOUT_S
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise ParserError(
+                f"MinerU stopped after {_TIMEOUT_S} s without a result on {path.name}"
+            ) from exc
         if done.returncode != 0 or not archive.exists():
             detail = (done.stderr or done.stdout or "").strip()[-_ERROR_TAIL:]
             raise ParserError(

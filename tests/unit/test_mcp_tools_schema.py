@@ -35,6 +35,7 @@ def _iter_property_names(schema: dict[str, Any]) -> set[str]:
 
 
 def test_no_tool_schema_declares_a_tenant_argument() -> None:
+    assert _ALL_SCHEMAS
     for schema in _ALL_SCHEMAS:
         names = _iter_property_names(schema)
         for name in names:

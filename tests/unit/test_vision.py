@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+import pytest
 from PIL import Image
 
 from atlas_rag.config.settings import Settings
 from atlas_rag.ingestion.vision import (
     SchemaDescription,
+    VisionError,
     describe_schema,
 )
 
@@ -124,7 +126,7 @@ def test_describe_schema_sends_page_text_as_a_text_block(tmp_path: Path) -> None
     )
     client = _FakeClient(_Response([tool_block]))
     describe_schema(_png(tmp_path), _settings(), client=client, page_text="Opération 40")
-    blocks = client.messages.last_kwargs["messages"][0]["content"]  # type: ignore[index]
+    blocks = client.messages.last_kwargs["messages"][0]["content"]
     texts = [b.get("text", "") for b in blocks if b.get("type") == "text"]
     assert any("Opération 40" in t for t in texts)
 
@@ -395,8 +397,75 @@ def test_no_page_text_gives_no_block() -> None:
 def test_visual_page_limits_have_their_default_values() -> None:
     from atlas_rag.config import Settings
 
-    s = Settings(_env_file=None)  # type: ignore[call-arg]
+    s = Settings(_env_file=None)
 
     assert s.ingestion_vision_max_pages == 100
     assert s.ingestion_vision_max_pages > 0
     assert s.ingestion_vision_max_text_chars == 0
+
+
+# --- A reading that is cut or empty is a failure ---
+
+
+def test_a_description_cut_at_the_output_limit_is_refused(tmp_path: Path) -> None:
+    """Half a bill of materials indexed as the whole page would be a wrong reading."""
+    block = _Block(type="tool_use", name="record_schema_description", input={"summary": "Half"})
+    response = _Response([block])
+    response.stop_reason = "max_tokens"
+    with pytest.raises(VisionError, match="cut at the output limit"):
+        describe_schema(_png(tmp_path), _settings(), client=_FakeClient(response))
+
+
+def test_an_empty_description_is_refused(tmp_path: Path) -> None:
+    block = _Block(type="tool_use", name="record_schema_description", input={})
+    with pytest.raises(VisionError, match="empty description"):
+        describe_schema(_png(tmp_path), _settings(), client=_FakeClient(_Response([block])))
+
+
+def test_an_openai_compatible_description_cut_short_is_refused(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    import httpx
+
+    class _HttpResponse:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict[str, Any]:
+            call = {"function": {"arguments": '{"summary": "Half'}}
+            return {"choices": [{"finish_reason": "length", "message": {"tool_calls": [call]}}]}
+
+    monkeypatch.setattr(httpx, "post", lambda *_a, **_kw: _HttpResponse())
+    with pytest.raises(VisionError, match="cut at the output limit"):
+        describe_schema(_png(tmp_path), _openai_compatible_settings())
+
+
+# --- Only a failure that may pass is sent again ---
+
+
+class _Refused(Exception):
+    status_code = 401
+
+
+class _Overloaded(Exception):
+    status_code = 529
+
+
+@pytest.mark.parametrize(("error", "attempts"), [(_Refused, 1), (_Overloaded, 3)])
+def test_only_a_transient_failure_is_sent_again(
+    tmp_path: Path, monkeypatch: Any, error: type[Exception], attempts: int
+) -> None:
+    """A refused key is refused three times: retrying it only makes ingestion wait."""
+    calls: list[int] = []
+
+    class _Messages:
+        def create(self, **_kwargs: Any) -> Any:
+            calls.append(1)
+            raise error("no")
+
+    client = _FakeClient(_Response([]))
+    client.messages = _Messages()
+    monkeypatch.setattr("tenacity.nap.time.sleep", lambda _s: None)
+    with pytest.raises(VisionError):
+        describe_schema(_png(tmp_path), _settings(), client=client)
+    assert len(calls) == attempts

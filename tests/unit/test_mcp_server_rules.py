@@ -43,6 +43,7 @@ def test_every_tool_is_read_only() -> None:
 
 
 def test_no_tool_takes_a_tenant() -> None:
+    assert tool_definitions()
     for tool in tool_definitions():
         assert not [name for name in tool.input_schema["properties"] if "tenant" in name]
         assert tool.input_schema["additionalProperties"] is False

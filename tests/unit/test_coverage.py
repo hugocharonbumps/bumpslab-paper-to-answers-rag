@@ -31,7 +31,6 @@ def test_high_coverage() -> None:
     info = assess_coverage(hits, _settings())
     assert info.level == "HIGH"
     assert info.top_score == 0.92
-    assert info.is_low is False
 
 
 def test_medium_coverage() -> None:
@@ -44,7 +43,6 @@ def test_low_coverage() -> None:
     hits = [_hit(0.18), _hit(0.12), _hit(0.05)]
     info = assess_coverage(hits, _settings())
     assert info.level == "LOW"
-    assert info.is_low is True
     assert "no strong match" in info.reason
 
 
@@ -71,9 +69,6 @@ def test_rerank_degraded_is_unknown_whatever_the_score() -> None:
     hits = [_hit(0.92), _hit(0.03)]
     info = assess_coverage(hits, _settings(), rerank_degraded=True)
     assert info.level == "UNKNOWN"
-    assert info.is_low is False
-    assert info.is_high is False
-    assert info.is_unknown is True
     # The score is still reported.
     assert info.top_score == 0.92
 
@@ -88,4 +83,3 @@ def test_rerank_degraded_defaults_to_false() -> None:
     hits = [_hit(0.92)]
     info = assess_coverage(hits, _settings())
     assert info.level == "HIGH"
-    assert info.is_unknown is False

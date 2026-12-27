@@ -22,7 +22,7 @@ same tenant-scoped stores.
 | Parse | `parser`, `mineru_engine`, `spreadsheet`, `email_message` | Turns a file into pages of Markdown text, with a page image for PDFs. Docling is the default PDF engine; MinerU is the alternative. Parsing runs in a child process (`isolated_parse`) so that a parser crash fails one document, not the server. |
 | Check | `text_layer`, `zones`, `letterhead` | Detects a PDF text layer that cannot be trusted and falls back to OCR; finds table areas; finds the lines repeated on every page. |
 | Chunk | `chunker` | Splits pages into extracts of bounded size. Headings stay with their content, a table is split on row boundaries and each part repeats the header rows. A page that is mostly an image becomes a visual extract. |
-| Describe | `vision` | Optional. A vision model describes the pages that carry a figure, a drawing or a scan, so that what the figure shows can be found by text. One model call per page described. |
+| Describe | `vision` | Optional. A vision model describes the pages that carry a figure, a drawing or a scan, so that what the figure shows can be found by text. The description is indexed and never served: the host reads the page image. One model call per page described. |
 | Embed | `embedder`, `sparse` | One dense vector per extract (provider of your choice) and one sparse BM25 vector. |
 | Store | `pipeline` | Writes the extracts, the original file and the page images, then marks the document as indexed. |
 

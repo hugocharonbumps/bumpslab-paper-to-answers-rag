@@ -11,12 +11,12 @@ from atlas_rag.ingestion.chunker import (
     embedding_text,
     fill_language,
     find_document_title,
+    served_text,
 )
 from atlas_rag.ingestion.embedder import (
     EmbeddedChunk,
     EmbeddingError,
     embed_chunks,
-    embed_queries,
     embed_query,
     embed_query_sparse,
 )
@@ -60,7 +60,6 @@ __all__ = [
     "chunk_document_as_images",
     "describe_schema",
     "embed_chunks",
-    "embed_queries",
     "embed_query",
     "embed_query_sparse",
     "embedding_text",
@@ -72,5 +71,6 @@ __all__ = [
     "parse_image_document",
     "parse_pdf",
     "parse_text_document",
+    "served_text",
     "tokenize",
 ]

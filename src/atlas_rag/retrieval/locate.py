@@ -15,12 +15,19 @@ from __future__ import annotations
 
 import difflib
 import re
+import threading
 import unicodedata
 from dataclasses import dataclass
+
+from atlas_rag.utils.page_frame import upright_box
 
 #: Rectangle on a page, as fractions of its width and height, origin top-left:
 #: ``(left, top, right, bottom)``. Independent of the size it is rendered at.
 Box = tuple[float, float, float, float]
+
+#: PDFium is not thread-safe, and searches and page renders run in worker
+#: threads: every call into it from this module is made under this lock.
+_PDFIUM_LOCK = threading.Lock()
 
 #: Below this share of the passage's words found on the page, in order, the
 #: match is not trusted and no rectangle is returned.
@@ -120,16 +127,18 @@ def locate_in_pdf(data: bytes, page_number: int, passage: str) -> list[Box]:
     wanted = words(passage)
     if not wanted:
         return []
-    document = pdfium.PdfDocument(data)
-    try:
-        if not 1 <= page_number <= len(document):
-            return []
-        page = document[page_number - 1]
-        width, height = page.get_size()
-        textpage = page.get_textpage()
-        on_page = _page_words(textpage, textpage.count_chars())
-    finally:
-        document.close()
+    with _PDFIUM_LOCK:
+        document = pdfium.PdfDocument(data)
+        try:
+            if not 1 <= page_number <= len(document):
+                return []
+            page = document[page_number - 1]
+            width, height = page.get_size()
+            rotation = page.get_rotation()
+            textpage = page.get_textpage()
+            on_page = _page_words(textpage, textpage.count_chars())
+        finally:
+            document.close()
     if not on_page or not width or not height:
         return []
 
@@ -138,6 +147,12 @@ def locate_in_pdf(data: bytes, page_number: int, passage: str) -> list[Box]:
     if sum(block.size for block in runs) < MIN_MATCHED_SHARE * len(wanted):
         return []
     matched = [on_page[i].box for block in runs for i in range(block.b, block.b + block.size)]
+    # Lines are merged in the frame the text was drawn in, where they are
+    # horizontal, then moved into the frame the page is shown in.
+    lines = [
+        upright_box((left, bottom, right, top), (width, height), rotation)
+        for left, bottom, right, top in _merge_lines(matched)
+    ]
     return [
         (
             round(left / width, 4),
@@ -145,7 +160,7 @@ def locate_in_pdf(data: bytes, page_number: int, passage: str) -> list[Box]:
             round(right / width, 4),
             round(1 - bottom / height, 4),
         )
-        for left, bottom, right, top in _merge_lines(matched)
+        for left, bottom, right, top in lines
     ]
 
 
@@ -160,13 +175,14 @@ def render_page(data: bytes, page_number: int, boxes: list[Box], *, scale: float
     import pypdfium2 as pdfium
     from PIL import Image, ImageDraw
 
-    document = pdfium.PdfDocument(data)
-    try:
-        if not 1 <= page_number <= len(document):
-            raise IndexError(page_number)
-        image = document[page_number - 1].render(scale=scale).to_pil().convert("RGBA")
-    finally:
-        document.close()
+    with _PDFIUM_LOCK:
+        document = pdfium.PdfDocument(data)
+        try:
+            if not 1 <= page_number <= len(document):
+                raise IndexError(page_number)
+            image = document[page_number - 1].render(scale=scale).to_pil().convert("RGBA")
+        finally:
+            document.close()
     overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
     for left, top, right, bottom in boxes:

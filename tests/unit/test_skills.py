@@ -19,8 +19,6 @@ from atlas_rag.mcp.house_rules import MAX_HOUSE_RULES_CHARS, load_house_rules
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = sorted((ROOT / ".claude" / "skills").glob("*/SKILL.md"))
 COMMANDS = {"ingest", "sync", "search", "evaluate", "serve"}
-#: Variables read outside ``Settings`` (see docs/configuration.md).
-OTHER_VARIABLES = {"ATLAS_API_KEY", "ATLAS_TENANT_ID"}
 
 
 def test_the_four_skills_are_there() -> None:
@@ -45,7 +43,7 @@ def test_a_skill_is_named_after_its_folder_and_says_when_to_use_it(path: Path) -
 def test_a_skill_names_only_commands_settings_and_files_that_exist(path: Path) -> None:
     text = path.read_text(encoding="utf-8")
     assert set(re.findall(r"uv run atlas (\w+)", text)) <= COMMANDS
-    known = {name.upper() for name in Settings.model_fields} | OTHER_VARIABLES
+    known = {name.upper() for name in Settings.model_fields}
     assert set(re.findall(r"`([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)(?:=[^`]*)?`", text)) <= known
     for name in re.findall(r"`([\w./-]+\.(?:md|yaml|example))`", text):
         if name not in {".env", "rules.md", "questions.yaml", "corpus-notes.md"}:

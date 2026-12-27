@@ -39,6 +39,10 @@ docker compose up -d
 
 The first build downloads the parsing dependencies and takes several minutes;
 the parsing models are fetched on the first document and kept in the volume.
+Word 97-2003 files (`.doc`) are converted by LibreOffice (`soffice` on the
+`PATH`); the image does not ship it, so a `.doc` fails there with that reason.
+House rules are read from the data volume:
+`docker compose cp rules.md atlas:/data/rules.md`, then restart the service.
 
 Without Docker (Python 3.11+, [uv](https://docs.astral.sh/uv/)), everything in
 local files under `./atlas_data` and `./qdrant_data`:
@@ -77,7 +81,7 @@ without a key.
 | Route | |
 |---|---|
 | `POST /documents` | multipart field `file`; answers `202` at once, ingestion runs behind |
-| `GET /documents`, `GET /documents/{id}` | the catalogue, with each document's `status` (`pending` → `indexed`, or `failed` with the cause) |
+| `GET /documents?q=...&page=1&page_size=50`, `GET /documents/{id}` | the catalogue, 50 documents a page (200 at most), filtered by `q`, with each document's `status` (`pending` → `indexed`, or `failed` with the cause) |
 | `DELETE /documents/{id}` | removes the extracts, the file and the catalogue row |
 | `POST /search` | `{"query": "...", "top_n": 7}` → extracts, each with its `citation` and its `location` |
 | `GET /documents/{id}/pages/{n}?quote=...` | the PDF page as a PNG, the quote outlined |
@@ -150,7 +154,8 @@ in `.claude/skills/`. Open the folder in Claude Code and type:
 
 ## What is missing
 
-- **Nothing here is measured.** No public benchmark yet, and the Docker setup
+- **No published figures.** `bench/` holds a corpus and its questions, but no
+  reference result yet, and the Docker setup
   was written without being run (`docker compose config` and a build are the
   first things to check).
 - Ingestion is one document at a time, in the API process.
@@ -180,7 +185,9 @@ a benchmark says otherwise.
 
 Vision is the one stage that costs per page: with `INGESTION_VISION_ENABLED=true`
 (the default) and a vision key set, each page that carries a figure, a drawing or a scan is
-one model call at ingestion. Set it to `false` to ingest without it.
+one model call at ingestion. Set it to `false` to ingest without it. The
+description only helps to find the page: it is never returned as content, the
+page image is.
 
 Three things change when you leave the defaults:
 
@@ -188,8 +195,9 @@ Three things change when you leave the defaults:
    means re-ingesting; the store refuses to mix two rather than answer wrong.
 2. **Only Cohere Embed v4 reads the page image.** With a text-only embedder, a
    drawing is found through its vision description.
-3. **Coverage is reported as `UNKNOWN`** with any reranker other than the
-   default: its thresholds were measured on Cohere Rerank scores only.
+3. **Coverage is reported as `UNKNOWN`** without a reranker, and with any
+   reranker other than the default: its thresholds were measured on Cohere
+   Rerank scores only.
 
 ## Development
 

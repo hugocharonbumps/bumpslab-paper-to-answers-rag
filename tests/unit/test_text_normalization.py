@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path  # noqa: TC003 (pytest resolves the fixture annotations)
+
 import pytest
 
-from atlas_rag.ingestion.parser import ParsedPage
-from atlas_rag.utils.text import has_confusable_character, normalize_text
+from atlas_rag.ingestion.parser import ParsedPage, parse_document
+from atlas_rag.utils.text import decode_text, normalize_text
 
 _NBSP = "\u00a0"
 _SOFT = "\u00ad"
@@ -53,11 +55,8 @@ def test_plain_text_is_unchanged() -> None:
     assert normalize_text("résistance du GKN 1x150 à 90 °C") == ("résistance du GKN 1x150 à 90 °C")
 
 
-def test_detector_flags_only_replaced_characters() -> None:
-    assert has_confusable_character(f"court{_SOFT}circuit") is True
-    assert has_confusable_character(f"5{_NBSP}°C") is True
-    assert has_confusable_character("court-circuit") is False
-    assert has_confusable_character(f"incise {_EM_DASH} gardée") is False
+def test_a_dash_that_is_punctuation_is_kept() -> None:
+    assert normalize_text(f"incise {_EM_DASH} gardée") == f"incise {_EM_DASH} gardée"
 
 
 # --- Applied at ingestion ---
@@ -71,9 +70,30 @@ def test_parsed_page_is_normalised_on_construction() -> None:
     )
     assert "court-circuit" in page.text
     assert "4,7 kA" in page.text
-    assert not has_confusable_character(page.text)
+    assert normalize_text(page.text) == page.text
 
 
 def test_clean_parsed_page_is_unchanged() -> None:
     page = ParsedPage(page_number=1, text="Rayon de courbure en cours de pose 15 (xD)")
     assert page.text == "Rayon de courbure en cours de pose 15 (xD)"
+
+
+# --- Decoding a text file ---
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig", "cp1252", "utf-16"])
+def test_a_text_file_is_decoded_whatever_wrote_it(encoding: str) -> None:
+    text = "Température réglée à 20 °C"
+    assert decode_text(text.encode(encoding)) == text
+
+
+def test_an_old_windows_text_file_keeps_its_accents(tmp_path: Path) -> None:
+    path = tmp_path / "note.txt"
+    path.write_bytes("Température réglée à 20 °C".encode("cp1252"))
+    assert parse_document(path).pages[0].text == "Température réglée à 20 °C"
+
+
+def test_a_byte_order_mark_does_not_hide_the_first_heading(tmp_path: Path) -> None:
+    path = tmp_path / "note.md"
+    path.write_bytes("# Titre du document\n\nTexte.".encode("utf-8-sig"))
+    assert parse_document(path).pages[0].text.startswith("# Titre")

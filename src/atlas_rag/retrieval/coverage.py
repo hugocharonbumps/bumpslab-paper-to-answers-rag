@@ -25,25 +25,9 @@ class CoverageInfo:
 
     level: CoverageLevel
     top_score: float
-    median_score: float
     n_hits: int
     distinct_docs: int
     reason: str
-
-    @property
-    def is_low(self) -> bool:
-        """Whether the corpus probably does not hold the answer."""
-        return self.level == "LOW"
-
-    @property
-    def is_high(self) -> bool:
-        """Whether the best extract is a strong match."""
-        return self.level == "HIGH"
-
-    @property
-    def is_unknown(self) -> bool:
-        """True when the scores are not on the scale the thresholds expect."""
-        return self.level == "UNKNOWN"
 
 
 def assess_coverage(
@@ -52,6 +36,7 @@ def assess_coverage(
     *,
     rerank_degraded: bool = False,
     scores_calibrated: bool = True,
+    reranked: bool = True,
 ) -> CoverageInfo:
     """Compute the coverage level of a list of reranked hits.
 
@@ -63,6 +48,8 @@ def assess_coverage(
             level is UNKNOWN.
         scores_calibrated: False when the hits were scored by a reranker the
             thresholds were not set for. The level is UNKNOWN as well.
+        reranked: False when no reranker was asked. ``hits`` carry raw search
+            scores, as after a failure, and the level is UNKNOWN.
 
     Returns:
         The coverage. LOW when there are no hits.
@@ -71,7 +58,6 @@ def assess_coverage(
         return CoverageInfo(
             level="LOW",
             top_score=0.0,
-            median_score=0.0,
             n_hits=0,
             distinct_docs=0,
             reason="no hits returned",
@@ -79,8 +65,21 @@ def assess_coverage(
 
     scores = sorted([h.score for h in hits], reverse=True)
     top = scores[0]
-    median = scores[len(scores) // 2]
     docs = {h.payload.get("document_filename") for h in hits}
+
+    if not reranked and not rerank_degraded:
+        # The best hit of a fused search scores 0.5 or more whatever the
+        # question: read against the thresholds, every search would be HIGH.
+        return CoverageInfo(
+            level="UNKNOWN",
+            top_score=round(top, 4),
+            n_hits=len(hits),
+            distinct_docs=len(docs),
+            reason=(
+                "no rerank: the scores are search scores, which the coverage "
+                "thresholds do not apply to"
+            ),
+        )
 
     if not scores_calibrated and not rerank_degraded:
         # The thresholds were set on one reranker's score distribution; they
@@ -88,7 +87,6 @@ def assess_coverage(
         return CoverageInfo(
             level="UNKNOWN",
             top_score=round(top, 4),
-            median_score=round(median, 4),
             n_hits=len(hits),
             distinct_docs=len(docs),
             reason=(
@@ -101,7 +99,6 @@ def assess_coverage(
         return CoverageInfo(
             level="UNKNOWN",
             top_score=round(top, 4),
-            median_score=round(median, 4),
             n_hits=len(hits),
             distinct_docs=len(docs),
             reason=(
@@ -131,7 +128,6 @@ def assess_coverage(
     return CoverageInfo(
         level=level,
         top_score=round(top, 4),
-        median_score=round(median, 4),
         n_hits=len(hits),
         distinct_docs=len(docs),
         reason=reason,

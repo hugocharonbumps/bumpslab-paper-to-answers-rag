@@ -44,8 +44,8 @@ class _StubStorage:
 def _ctx(storage: Any = None) -> TenantContext:
     return TenantContext(
         tenant_id="org-test",
-        store=object(),  # type: ignore[arg-type]
-        catalog=object(),  # type: ignore[arg-type]
+        store=object(),
+        catalog=object(),
         storage=storage,
     )
 
@@ -181,7 +181,7 @@ async def test_the_image_follows_the_text_block_of_its_own_hit(
         tools,
         "retrieve",
         lambda query, **kw: pytypes.SimpleNamespace(  # noqa: ARG005
-            hits=[quote, plan], coverage=None
+            hits=[quote, plan], coverage=None, rerank_degraded=False
         ),
     )
 
@@ -215,6 +215,7 @@ async def test_a_text_only_answer_carries_no_image_block(
             short_circuited=False,
             hits=[_hit(chunk_type="text", image_key=None, page=4)],
             coverage=None,
+            rerank_degraded=False,
         ),
     )
 
@@ -278,3 +279,40 @@ async def test_a_heavy_page_falls_back_to_jpeg() -> None:
     assert len(sent) < len(storage.keys[key]) // 2
     # The image is still decodable.
     Image.open(io.BytesIO(sent)).verify()
+
+
+# --- What the host is told about the search ---
+
+
+@pytest.mark.parametrize(
+    ("degraded", "level", "said"),
+    [(False, "LOW", "Coverage LOW"), (True, "UNKNOWN", "reranker unavailable")],
+)
+async def test_the_text_says_how_far_to_trust_the_extracts(
+    monkeypatch: pytest.MonkeyPatch, degraded: bool, level: str, said: str
+) -> None:
+    """A host reads the text: a low coverage or a reranker outage is written there."""
+    import types as pytypes
+
+    from atlas_rag.retrieval.coverage import assess_coverage
+
+    hit = _hit(chunk_type="text", image_key=None, page=4, score=0.1)
+    monkeypatch.setattr(
+        tools,
+        "retrieve",
+        lambda query, **kw: pytypes.SimpleNamespace(  # noqa: ARG005
+            hits=[hit],
+            coverage=assess_coverage([hit], _settings(), rerank_degraded=degraded),
+            rerank_degraded=degraded,
+        ),
+    )
+
+    result = await tools.search_corpus(
+        {"query": "prix du devis"}, _ctx(_StubStorage()), settings=_settings(), sparse_encoder=None
+    )
+
+    first = result.content[0]
+    assert isinstance(first, types.TextContent) and said in first.text
+    assert result.structured_content is not None
+    assert result.structured_content["coverage"] == level
+    assert result.structured_content["rerank_degraded"] is degraded

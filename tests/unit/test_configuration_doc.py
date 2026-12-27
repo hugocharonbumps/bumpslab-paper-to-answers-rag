@@ -12,9 +12,6 @@ from atlas_rag.config import Settings
 _DOC = Path(__file__).parents[2] / "docs" / "configuration.md"
 # Read by the code outside ``Settings``.
 _OTHER = {
-    "ATLAS_API_KEY",
-    "ATLAS_TENANT_ID",
-    "DATABASE_URL",
     "LOG_LEVEL",
     "LOG_FORMAT",
     "ATLAS_MINERU_BIN",

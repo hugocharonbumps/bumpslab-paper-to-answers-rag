@@ -25,6 +25,7 @@ from atlas_rag.providers import reranker_is_calibrated
 from atlas_rag.retrieval.coverage import CoverageInfo, assess_coverage
 from atlas_rag.retrieval.reranker import RerankError, rerank_hits
 from atlas_rag.utils.logging import get_logger
+from atlas_rag.utils.text import normalize_text
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -108,6 +109,9 @@ def retrieve(
 
         embed_query_fn = embed_query
 
+    # The same normalisation as at ingestion, for every caller: a query and an
+    # extract must agree on soft hyphens, no-break spaces and en dashes.
+    query = normalize_text(query)
     top_k = top_k or settings.retrieval_top_k_initial
     top_n = top_n or settings.retrieval_top_k_reranked
     timings: dict[str, float] = {}
@@ -143,7 +147,8 @@ def retrieve(
         hits,
         settings,
         rerank_degraded=degraded,
-        scores_calibrated=reranker_is_calibrated(settings) or not used_rerank,
+        scores_calibrated=reranker_is_calibrated(settings),
+        reranked=used_rerank,
     )
 
     result = RetrievalResult(

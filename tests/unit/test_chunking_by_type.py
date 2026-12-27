@@ -8,6 +8,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest  # noqa: TC002 (pytest resolves the fixture annotations)
+
+from atlas_rag.ingestion import chunker
 from atlas_rag.ingestion.chunker import (
     CHUNK_SIZE_TOKENS,
     MIN_SECTION_TOKENS,
@@ -145,18 +148,6 @@ def test_no_extract_of_a_word_document_straddles_two_sections(tmp_path: Path) ->
         named = {t for t in others if f"Section {t}." in chunk.text or f"# {t}" in chunk.text}
         assert len(named) <= 1, f"an extract holds two sections: {named}"
 
-    whole = chunk_document(parsed, doc_meta=_META, split_on_headings=False)
-    straddling = [
-        c
-        for c in whole
-        if sum(f"# {t}" in c.text for t in others) > 1
-        or (
-            sum(f"Section {t}." in c.text for t in others) + sum(f"# {t}" in c.text for t in others)
-            > 2
-        )
-    ]
-    assert straddling, "without the switch, extracts are sized regardless of headings"
-
 
 # --- Extract size and orphan headings ---
 
@@ -233,11 +224,30 @@ def test_a_heading_above_a_table_opens_the_table_extract() -> None:
 def test_pieces_without_content_are_not_extracts() -> None:
     assert has_no_content("12") and has_no_content("<!-- image -->\n\n— 4 —")
     assert not has_no_content("24 Nm") and not has_no_content("## Titre")
+    # Digits alone, longer than a page number, are data.
+    assert has_no_content("3/40") and has_no_content("— 2024 —")
+    assert not has_no_content("4471-2290") and not has_no_content("230 / 400")
     assert is_only_headings("## A\n\n### B\n<!-- image -->") and not is_only_headings("## A\ntexte")
     assert not is_only_headings("<!-- image -->")
-    chunks = _page_chunks("## Table of contents\n\n<!-- image -->\n\n3")
-    assert chunks == []
     assert _page_chunks("<!-- image -->\n\n— 12 —") == []
+
+
+def test_headings_with_nothing_under_them_on_the_page_are_kept() -> None:
+    """A heading is content: a title page, or a reference that is only in a heading."""
+    (only,) = _page_chunks("# Pump X200 manual\n\n## Ref 4471-B")
+    assert only.metadata.chunk_type == "text"
+    assert "Pump X200 manual" in only.text and "Ref 4471-B" in only.text
+
+    after_text = _page_chunks("Tighten to 24 Nm.\n\n## Maintenance")
+    assert any("## Maintenance" in chunk.text for chunk in after_text)
+
+    (contents,) = _page_chunks("## Table of contents\n\n<!-- image -->\n\n3")
+    assert contents.text.startswith("## Table of contents")
+
+
+def test_a_page_of_figures_alone_is_an_extract() -> None:
+    (chunk,) = _page_chunks("4471-2290\n\n230 / 400")
+    assert "4471-2290" in chunk.text and "230 / 400" in chunk.text
 
 
 def test_the_page_extract_of_a_visual_page_is_capped() -> None:
@@ -252,3 +262,24 @@ def test_the_page_extract_of_a_visual_page_is_capped() -> None:
     assert head_of("a\nb") == "a\nb"
     # The rest of the page is still indexed, as text extracts.
     assert any("## Step 11" in c.text for c in chunks if c.metadata.chunk_type == "text")
+
+
+def test_the_token_encoder_is_loaded_once_even_when_it_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Without network the vocabulary cannot be fetched: one attempt, not one per text."""
+    import tiktoken
+
+    attempts: list[str] = []
+
+    def unreachable(name: str) -> object:
+        attempts.append(name)
+        raise OSError("no network")
+
+    chunker._token_encoder.cache_clear()
+    monkeypatch.setattr(tiktoken, "get_encoding", unreachable)
+    try:
+        assert [_count_tokens("a" * 40) for _ in range(5)] == [10] * 5
+        assert attempts == ["cl100k_base"]
+    finally:
+        chunker._token_encoder.cache_clear()

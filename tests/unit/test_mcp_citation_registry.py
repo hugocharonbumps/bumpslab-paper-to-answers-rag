@@ -124,7 +124,17 @@ def test_per_session_cap_evicts_the_oldest_distinct_citation_first() -> None:
     )
 
     statuses = {c.filename: c.status for c in result.checked}
-    assert statuses == {"a.pdf": "unresolved", "b.pdf": "verified", "c.pdf": "verified"}
+    # Dropped, not made up: the registry does not say "unresolved" of what it forgot.
+    assert statuses == {"a.pdf": "undetermined", "b.pdf": "verified", "c.pdf": "verified"}
+    assert result.unresolved == [] and len(result.undetermined) == 1
+
+
+def test_the_cap_holds_a_long_document_read_whole() -> None:
+    """A document of 1000 pages read through fetch_document stays verifiable."""
+    registry = CitationRegistry()
+    registry.record(_TENANT_A, _SESSION_1, [f"[long.pdf, page {n}]" for n in range(1, 1001)])
+    result = registry.verify(_TENANT_A, _SESSION_1, "[long.pdf, page 1] [ghost.pdf, page 1]")
+    assert [c.status for c in result.checked] == ["verified", "unresolved"]
 
 
 def test_citing_an_entry_again_refreshes_its_recency() -> None:
@@ -139,7 +149,7 @@ def test_citing_an_entry_again_refreshes_its_recency() -> None:
     )
 
     statuses = {c.filename: c.status for c in result.checked}
-    assert statuses == {"a.pdf": "verified", "b.pdf": "unresolved", "c.pdf": "verified"}
+    assert statuses == {"a.pdf": "verified", "b.pdf": "undetermined", "c.pdf": "verified"}
 
 
 def test_session_cap_evicts_the_least_recent_session_of_the_tenant() -> None:

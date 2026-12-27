@@ -23,7 +23,7 @@ def _page(*lines: str) -> str:
 def test_line_repeated_on_every_page_is_returned() -> None:
     pages = [
         _page(_LETTERHEAD, "Strombelastbarkeit", "| Artikelnummer | Produktname |"),
-        _page(_LETTERHEAD, "990078201Fca GKN flex 1x95/35"),
+        _page(_LETTERHEAD, "700000106Tst GKN flex 1x95/35"),
         _page(_LETTERHEAD, "Leiterwiderstand, Reaktanz, Impedanz"),
     ]
     assert shared_lines(pages) == [_LETTERHEAD]
@@ -86,14 +86,13 @@ def _meta(**kw: object) -> ChunkMetadata:
         "document_filename": "ACME_Strombelastb.pdf",
         "page_number": 4,
         "chunk_type": "table",
-        "char_count": 120,
         "token_count": 30,
         "created_at": datetime(2026, 10, 5, tzinfo=UTC),
         "updated_at": datetime(2026, 10, 5, tzinfo=UTC),
         "ingestion_id": "t",
     }
     base.update(kw)
-    return ChunkMetadata(**base)  # type: ignore[arg-type]
+    return ChunkMetadata(**base)
 
 
 def test_extract_header_carries_the_line() -> None:

@@ -15,19 +15,18 @@ import pytest
 from pydantic import SecretStr
 
 from atlas_rag.config.settings import Settings
-from atlas_rag.ingestion import Chunk, EmbeddingError, embed_chunks, embed_queries, embed_query
+from atlas_rag.ingestion import Chunk, EmbeddingError, embed_chunks, embed_query
 from atlas_rag.ingestion.chunker import ChunkMetadata
 from atlas_rag.providers import (
     ProviderError,
     clear_provider_cache,
-    embedder_names,
     get_embedder,
     get_reranker,
     register_embedder,
     register_reranker,
     reranker_is_calibrated,
-    reranker_names,
 )
+from atlas_rag.providers import base as provider_base
 from atlas_rag.providers.local import LocalEmbedder, LocalReranker
 from atlas_rag.providers.openai_compatible import OpenAICompatibleEmbedder
 from atlas_rag.retrieval import rerank_hits
@@ -52,11 +51,9 @@ def _chunk(chunk_id: str, chunk_type: str = "text", image_path: str | None = Non
             document_id="doc-x",
             document_filename="x.pdf",
             page_number=1,
-            chunk_type=chunk_type,  # type: ignore[arg-type]
+            chunk_type=chunk_type,
             language="fr",
-            char_count=20,
             token_count=5,
-            has_image=image_path is not None,
             image_path=image_path,
             created_at=now,
             updated_at=now,
@@ -90,8 +87,9 @@ class _TextOnlyEmbedder:
 
 
 def test_the_shipped_providers_are_selectable_by_name() -> None:
-    assert {"cohere", "local", "openai_compatible"} <= set(embedder_names())
-    assert {"cohere", "local"} <= set(reranker_names())
+    provider_base._load_builtins()
+    assert {"cohere", "local", "openai_compatible"} <= set(provider_base._EMBEDDERS)
+    assert {"cohere", "local"} <= set(provider_base._RERANKERS)
 
 
 def test_cohere_stays_the_default() -> None:
@@ -130,7 +128,7 @@ def test_a_provider_is_built_once_and_reused() -> None:
     settings = Settings(embedding_provider="counted")
     assert get_embedder(settings) is get_embedder(Settings(embedding_provider="counted"))
     embed_query("a", settings)
-    embed_queries(["b", "c"], settings)
+    embed_query("b", settings)
     assert built == [1]
 
 
@@ -380,3 +378,38 @@ def test_a_degraded_rerank_keeps_its_own_reason() -> None:
     )
     assert info.level == "UNKNOWN"
     assert "reranker unavailable" in info.reason
+
+
+# --- Retries ---
+
+
+@pytest.mark.parametrize(("status", "attempts"), [(401, 1), (400, 1), (429, 4), (503, 4)])
+def test_cohere_sends_again_only_what_may_pass(
+    monkeypatch: pytest.MonkeyPatch, status: int, attempts: int
+) -> None:
+    from atlas_rag.providers.cohere import CohereEmbedder
+
+    calls: list[int] = []
+
+    class _Failure(Exception):
+        status_code = status
+
+    class _Client:
+        def embed(self, **_kwargs: Any) -> Any:
+            calls.append(1)
+            raise _Failure("no")
+
+    monkeypatch.setattr("tenacity.nap.time.sleep", lambda _s: None)
+    with pytest.raises(_Failure):
+        CohereEmbedder(Settings(), client=_Client()).embed_queries(["flange"])
+    assert len(calls) == attempts
+
+
+def test_a_dropped_connection_is_transient_and_a_bad_value_is_not() -> None:
+    import httpx
+
+    from atlas_rag.providers.base import is_transient
+
+    assert is_transient(httpx.ConnectError("down"))
+    assert is_transient(TimeoutError())
+    assert not is_transient(ValueError("bad input"))

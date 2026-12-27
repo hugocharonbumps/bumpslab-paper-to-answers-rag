@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import io
+import threading
+from collections.abc import Callable  # noqa: TC003 (used in a parametrized annotation)
 from pathlib import Path  # noqa: TC003 (pytest resolves the fixture annotations)
 
 import pytest
@@ -14,6 +16,7 @@ from atlas_rag.config import Settings
 from atlas_rag.ingestion import pipeline
 from atlas_rag.ingestion.pipeline import locate_hit, open_workspace, register_document
 from atlas_rag.providers import clear_provider_cache, register_embedder
+from atlas_rag.retrieval import locate
 from atlas_rag.retrieval.locate import best_passage, locate_in_pdf, render_page, words
 
 LINES = [
@@ -24,8 +27,11 @@ LINES = [
 ]
 
 
-def make_pdf(pages: list[list[str]]) -> bytes:
-    """A real PDF with a text layer: one line of Helvetica every 40 points."""
+def make_pdf(pages: list[list[str]], *, rotate: int = 0) -> bytes:
+    """A real PDF with a text layer: one line of Helvetica every 40 points.
+
+    ``rotate`` is the rotation the pages are displayed with, in degrees.
+    """
     objects: list[bytes] = []
     kids = " ".join(f"{4 + 2 * i} 0 R" for i in range(len(pages)))
     objects.append(b"<< /Type /Catalog /Pages 2 0 R >>")
@@ -36,7 +42,7 @@ def make_pdf(pages: list[list[str]]) -> bytes:
             f"BT /F1 12 Tf 72 {720 - 40 * n} Td ({line}) Tj ET" for n, line in enumerate(lines)
         ).encode("latin-1")
         objects.append(
-            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Rotate {rotate} "
             f"/Resources << /Font << /F1 3 0 R >> >> /Contents {5 + 2 * index} 0 R >>".encode()
         )
         objects.append(b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream))
@@ -98,6 +104,32 @@ def test_locate_returns_the_line_the_words_are_drawn_on() -> None:
     assert locate_in_pdf(PDF, 1, LINES[0])[0][2] < locate_in_pdf(PDF, 1, LINES[1])[0][2]
 
 
+@pytest.mark.parametrize("rotate", [90, 180, 270])
+def test_locate_follows_the_words_on_a_rotated_page(rotate: int) -> None:
+    """The box is where the words are on the page as shown, not as it was drawn."""
+    data = make_pdf([LINES], rotate=rotate)
+    (box,) = locate_in_pdf(data, 1, LINES[1])
+    left, top, right, bottom = box
+    assert 0 <= left < right <= 1 and 0 <= top < bottom <= 1
+
+    image = Image.open(io.BytesIO(render_page(data, 1, [], scale=1.0))).convert("L")
+    ink = image.point(lambda value: 255 if value < 128 else 0)
+    inside = (
+        int(left * image.width),
+        int(top * image.height),
+        int(right * image.width) + 1,
+        int(bottom * image.height) + 1,
+    )
+    # The box holds its own line, and nothing but it: the other lines are
+    # 40 points away.
+    assert ink.crop(inside).getbbox() is not None
+    line_ink = sum(ink.crop(inside).histogram()[255:])
+    assert line_ink < sum(ink.histogram()[255:]) / 2
+    if rotate in (90, 270):
+        # A line of a page turned a quarter runs down the image.
+        assert (bottom - top) * image.height > (right - left) * image.width
+
+
 def test_locate_tolerates_what_a_parser_changes() -> None:
     noisy = "## le  couple de serrage des vis **M8** du carter\nest de 24 nm"
     assert locate_in_pdf(PDF, 1, noisy) == locate_in_pdf(PDF, 1, LINES[1])
@@ -124,6 +156,27 @@ def test_locate_returns_nothing_rather_than_an_approximation() -> None:
 
 def test_locate_finds_the_right_page() -> None:
     assert len(locate_in_pdf(PDF, 2, "Liste des pieces de rechange")) == 1
+
+
+@pytest.mark.parametrize(
+    "call",
+    [lambda: locate_in_pdf(PDF, 1, LINES[0]), lambda: render_page(PDF, 1, [])],
+    ids=["locate_in_pdf", "render_page"],
+)
+def test_pdfium_is_entered_by_one_thread_at_a_time(call: Callable[[], object]) -> None:
+    """PDFium is not thread-safe: a second caller waits for the first to leave."""
+    done = threading.Event()
+
+    def run() -> None:
+        call()
+        done.set()
+
+    with locate._PDFIUM_LOCK:
+        worker = threading.Thread(target=run)
+        worker.start()
+        assert not done.wait(0.2), "PDFium was entered while another thread held it"
+    worker.join(timeout=10)
+    assert done.is_set()
 
 
 def test_render_page_tints_the_boxes_only() -> None:
@@ -157,10 +210,10 @@ class _Embedder:
 def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Settings:
     register_embedder("fake8", lambda _settings: _Embedder())
     clear_provider_cache()
-    monkeypatch.setenv("DATABASE_URL", f"sqlite+aiosqlite:///{tmp_path}/atlas.db")
     monkeypatch.setattr(pipeline, "DEFAULT_FILES_DIR", tmp_path / "files")
     return Settings(
         _env_file=None,
+        database_url=f"sqlite+aiosqlite:///{tmp_path}/atlas.db",
         embedding_provider="fake8",
         rerank_provider="none",
         qdrant_url=f"embedded:{tmp_path}/qdrant",

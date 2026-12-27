@@ -13,7 +13,6 @@ import argparse
 import asyncio
 import ipaddress
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -27,6 +26,7 @@ from atlas_rag.ingestion.pipeline import (
     open_workspace,
     search,
 )
+from atlas_rag.storage.corpus_storage import CorpusStorageError
 from atlas_rag.utils.logging import configure_logging
 
 
@@ -49,6 +49,11 @@ async def _ingest(
     files = collect(paths)
     if not files and prune is None:
         print("nothing to ingest", file=sys.stderr)
+        return 1
+    if not files and prune:
+        # An empty folder is more often a share that is not mounted than a
+        # corpus to empty: removing every document on that evidence is refused.
+        print("no file found: nothing is removed from the corpus", file=sys.stderr)
         return 1
     ws = await open_workspace(get_settings(), tenant_id=tenant)
     failed = unchanged = 0
@@ -76,7 +81,12 @@ async def _ingest(
             gone = await documents_outside({name for _path, name in files}, ws)
             for slug, file_path in gone:
                 if prune:
-                    await delete_document(slug, ws)
+                    try:
+                        await delete_document(slug, ws)
+                    except CorpusStorageError as exc:
+                        failed += 1
+                        print(f"NOT removed: {file_path} ({exc})")
+                        continue
                 print(f"{'removed' if prune else 'no longer in the folder'}: {file_path}")
             if gone and not prune:
                 print(f"{len(gone)} document(s) kept; run again with --prune to remove them")
@@ -152,7 +162,8 @@ def _serve(host: str, port: int, tenant: str | None) -> int:
 
     from atlas_rag.api import build_app
 
-    api_key = os.environ.get("ATLAS_API_KEY") or None
+    settings = get_settings()
+    api_key = settings.atlas_api_key.get_secret_value() or None
     if not api_key and not is_loopback(host):
         # Without a key the API is open: only listen on the local machine.
         print(
@@ -160,7 +171,7 @@ def _serve(host: str, port: int, tenant: str | None) -> int:
             file=sys.stderr,
         )
         return 2
-    uvicorn.run(build_app(get_settings(), api_key=api_key, tenant_id=tenant), host=host, port=port)
+    uvicorn.run(build_app(settings, api_key=api_key, tenant_id=tenant), host=host, port=port)
     return 0
 
 
@@ -169,8 +180,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="atlas", description=__doc__.splitlines()[0])
     parser.add_argument(
         "--tenant",
-        default=os.environ.get("ATLAS_TENANT_ID"),
-        help="tenant to work in (default: $ATLAS_TENANT_ID, else the default tenant)",
+        default=None,
+        help="tenant to work in (default: ATLAS_TENANT_ID, else the default tenant)",
     )
     commands = parser.add_subparsers(dest="command", required=True)
     ingest = commands.add_parser("ingest", help="ingest files or folders")

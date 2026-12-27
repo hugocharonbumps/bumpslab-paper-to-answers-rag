@@ -22,7 +22,6 @@ def _chunk(
             chunk_type="image_page" if visual else "text",
             language=language,
             vision_description=description,
-            char_count=len(text),
             token_count=max(1, len(text) // 4),
             created_at=now,
             updated_at=now,

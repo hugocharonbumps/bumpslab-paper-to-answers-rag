@@ -6,7 +6,7 @@ import uuid
 
 import pytest
 
-from atlas_rag.catalog.identity import chunk_id, document_id, normalise_key
+from atlas_rag.catalog.identity import document_id, normalise_key
 
 
 def test_document_id_is_deterministic() -> None:
@@ -52,9 +52,3 @@ def test_normalise_key_strips_and_folds_separators() -> None:
     assert normalise_key("  a/b/c  ") == "a/b/c"
     assert normalise_key("a\\b\\c") == "a/b/c"
     assert normalise_key("/a/b/") == "a/b"
-
-
-def test_chunk_id_format() -> None:
-    doc_id = document_id("tenant-a", "x.pdf")
-    assert chunk_id(doc_id, page=1, index=0) == f"{doc_id}-p001-c000"
-    assert chunk_id(doc_id, page=12, index=345) == f"{doc_id}-p012-c345"

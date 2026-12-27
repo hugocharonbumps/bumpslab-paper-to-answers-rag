@@ -23,6 +23,7 @@ import mcp_types as types
 from atlas_rag.ingestion.chunker import VISUAL_CHUNK_TYPES
 from atlas_rag.mcp.resources import build_resource_uri
 from atlas_rag.retrieval import retrieve
+from atlas_rag.utils.citations import format_citation
 from atlas_rag.utils.logging import get_logger
 from atlas_rag.utils.text import normalize_text
 
@@ -30,6 +31,7 @@ if TYPE_CHECKING:
     from atlas_rag.config import Settings
     from atlas_rag.ingestion.sparse import SparseEncoder
     from atlas_rag.mcp.context import TenantContext
+    from atlas_rag.retrieval.pipeline import RetrievalResult
     from atlas_rag.storage import SearchHit
 
 logger = get_logger(__name__)
@@ -39,6 +41,9 @@ TOOL_FETCH_DOCUMENT = "fetch_document"
 TOOL_LIST_DOCUMENTS = "list_documents"
 TOOL_FETCH_PAGE_IMAGE = "fetch_page_image"
 TOOL_CORPUS_OVERVIEW = "corpus_overview"
+
+#: Stands for the text of an extract that has none: a page that is only an image.
+NO_TEXT = "(visual content: see the page image)"
 
 DEFAULT_SEARCH_TOP_K = 8
 MAX_SEARCH_TOP_K = 20
@@ -204,7 +209,7 @@ def _error(message: str) -> types.CallToolResult:
 
 def source_block(filename: str, page: int, text: str) -> str:
     """One extract as the host reads it: its citation, then its text."""
-    return f"[{filename}, page {page}]\n{text}"
+    return f"{format_citation(filename, page)}\n{text}"
 
 
 def _hit_page(hit: SearchHit) -> int:
@@ -242,7 +247,8 @@ async def search_corpus(
     """
     # The same normalisation as at ingestion: a query and an extract must agree
     # on soft hyphens, non-breaking spaces and the like to match.
-    query = normalize_text(str(arguments.get("query", ""))).strip()
+    raw_query = arguments.get("query", "")
+    query = normalize_text(raw_query).strip() if isinstance(raw_query, str) else ""
     if not query:
         return _error("The query is empty: say what you are looking for.")
 
@@ -289,13 +295,13 @@ async def search_corpus(
         | types.AudioContent
         | types.ResourceLink
         | types.EmbeddedResource
-    ] = [types.TextContent(type="text", text=f"{len(hits)} extract(s) found.")]
+    ] = [types.TextContent(type="text", text=_found_line(len(hits), result))]
     citations: list[dict[str, Any]] = []
     for hit in hits:
         doc_slug = str(hit.payload.get("doc_slug") or "")
         filename = str(hit.payload.get("document_filename") or doc_slug or "?")
         page = _hit_page(hit)
-        text = str(hit.payload.get("text") or "(visual content: see the page image)")
+        text = str(hit.payload.get("text") or NO_TEXT)
         content.append(types.TextContent(type="text", text=source_block(filename, page, text)))
         image = images.pop(str(hit.payload.get("image_key") or ""), None)
         if image is not None:
@@ -318,8 +324,22 @@ async def search_corpus(
         structured_content={
             "citations": citations,
             "coverage": result.coverage.level if result.coverage else None,
+            "rerank_degraded": result.rerank_degraded,
         },
     )
+
+
+def _found_line(count: int, result: RetrievalResult) -> str:
+    """The first line of a search result: how many extracts, and how far to trust them.
+
+    The coverage is said in the text because a host reads the text: it is what
+    tells it that the corpus may not hold the answer, or that the reranker was
+    down and the order is the raw search order.
+    """
+    line = f"{count} extract(s) found."
+    if result.coverage is not None:
+        line += f" Coverage {result.coverage.level}: {result.coverage.reason}."
+    return line
 
 
 async def page_images_for(
@@ -432,7 +452,7 @@ async def fetch_document(arguments: dict[str, Any], ctx: TenantContext) -> types
             text=source_block(
                 str(hit.payload.get("document_filename") or document.filename),
                 _hit_page(hit),
-                str(hit.payload.get("text") or ""),
+                str(hit.payload.get("text") or NO_TEXT),
             ),
         )
         for hit in hits

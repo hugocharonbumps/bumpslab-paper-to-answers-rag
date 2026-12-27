@@ -4,6 +4,9 @@ Atlas is configured through environment variables, or the same names in a
 `.env` file in the working directory. Every variable is optional: the default
 is given in the tables below. Names are not case-sensitive.
 
+`LOG_LEVEL`, `LOG_FORMAT`, `ATLAS_MINERU_BIN` and `ATLAS_MINERU_TIER` are read
+from the environment only, not from `.env`.
+
 `atlas_rag.config.Settings` is the source of this page; a test fails when a
 setting is missing here.
 
@@ -22,7 +25,8 @@ setting is missing here.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PDF_ENGINE` | `docling` | Engine that reads PDFs: `docling`, `mineru`, or a name registered with `atlas_rag.ingestion.parser.register_pdf_engine`. |
+| `PDF_ENGINE` | `docling` | Engine that reads PDFs: `docling` or `mineru`. |
+| `INGESTION_PARSE_TIMEOUT_S` | `3600` | Seconds a document may take to parse before it fails. `0` waits for as long as it takes. |
 | `ATLAS_MINERU_BIN` | `mineru-kit` | MinerU executable, when `PDF_ENGINE=mineru`. |
 | `ATLAS_MINERU_TIER` | MinerU's choice | MinerU quality tier: `flash`, `basic`, `standard` or `advanced`. |
 
@@ -85,7 +89,7 @@ means ingesting again.
 | `CORPUS_STORAGE_BACKEND` | `local` | `local` (a folder) or `s3` (needs the `s3` extra). |
 | `CORPUS_PATH` | `./atlas_data/files` | Folder of the `local` backend. |
 | `S3_ENDPOINT_URL` | none | Endpoint of an S3-compatible service. Empty for AWS. |
-| `S3_BUCKET` | none | Bucket name. |
+| `S3_BUCKET` | none | Bucket name. Required by the `s3` backend. |
 | `S3_ACCESS_KEY_ID` | none | Access key. |
 | `S3_SECRET_ACCESS_KEY` | none | Secret key. |
 | `S3_REGION` | none | Region. |

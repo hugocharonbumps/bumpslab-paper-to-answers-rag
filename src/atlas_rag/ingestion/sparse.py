@@ -22,7 +22,8 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 # A token starts with a letter or digit and keeps inner hyphens, slashes and
-# dots, so that references such as "XR-2400" or "12x9/125" stay whole.
+# dots, so that references such as "XR-2400" or "12x9/125" stay whole. The
+# pattern also takes the punctuation that follows a word: ``tokenize`` drops it.
 _TOKEN_RE = re.compile(r"[A-Za-zÀ-ÿ0-9][\wÀ-ÿ\-/.]*", re.UNICODE)
 
 _NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")
@@ -42,7 +43,8 @@ def tokenize(text: str) -> list[str]:
     """
     tokens: list[str] = []
     for match in _TOKEN_RE.finditer(text or ""):
-        token = match.group(0).lower()
+        # "pump." at the end of a sentence is the word "pump".
+        token = match.group(0).lower().rstrip("-/.")
         tokens.append(token)
         if _NUMBER_RE.fullmatch(token):
             continue

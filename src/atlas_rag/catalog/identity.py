@@ -46,11 +46,6 @@ def document_id(tenant_id: str, storage_key: str) -> uuid.UUID:
     return uuid.uuid5(DOCUMENT_NAMESPACE, f"{tenant_id}{_SEPARATOR}{normalise_key(storage_key)}")
 
 
-def chunk_id(document_id_: uuid.UUID, page: int, index: int) -> str:
-    """The id of extract ``index`` of page ``page``: ``{document}-p001-c000``."""
-    return f"{document_id_}-p{page:03d}-c{index:03d}"
-
-
 def path_to_slug(file_path: str) -> str:
     """A URL-safe slug for a relative ``file_path``.
 

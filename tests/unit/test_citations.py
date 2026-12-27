@@ -6,7 +6,7 @@ import pytest
 
 from atlas_rag.ingestion import parser
 from atlas_rag.mcp.citation_registry import CitationRegistry
-from atlas_rag.utils.citations import CITABLE_EXTENSIONS, CITATION_RE
+from atlas_rag.utils.citations import CITABLE_EXTENSIONS, CITATION_RE, cited_pages
 
 
 def _ingestible_suffixes() -> set[str]:
@@ -41,8 +41,40 @@ def test_docx_is_not_cut_down_to_doc() -> None:
 
 
 def test_adjacent_citations_stay_separate() -> None:
-    found = CITATION_RE.findall("[a.xlsx, page 1][b.pdf, p.2]")
+    found = [m.group(1, 2) for m in CITATION_RE.finditer("[a.xlsx, page 1][b.pdf, p.2]")]
     assert found == [("a.xlsx", "1"), ("b.pdf", "2")]
+
+
+def test_a_file_name_may_hold_a_comma() -> None:
+    match = CITATION_RE.search("see [Plan, rev B.pdf, page 3].")
+    assert match is not None and match.group(1) == "Plan, rev B.pdf"
+    assert cited_pages(match) == [3]
+
+
+def test_a_page_range_names_each_of_its_pages() -> None:
+    match = CITATION_RE.search("[x.pdf, pages 3-5]")
+    assert match is not None and cited_pages(match) == [3, 4, 5]
+    backwards = CITATION_RE.search("[x.pdf, pages 5-3]")
+    assert backwards is not None and cited_pages(backwards) == [5]
+
+
+def test_a_range_is_verified_only_if_every_page_was_served() -> None:
+    registry = CitationRegistry()
+    registry.record("tenant", "session", ["[x.pdf, page 3]", "[x.pdf, page 4]"])
+    statuses = [
+        verdict.status
+        for verdict in registry.verify(
+            "tenant", "session", "[x.pdf, pages 3-4] then [x.pdf, pages 3-5]"
+        ).checked
+    ]
+    assert statuses == ["verified", "unresolved"]
+
+
+def test_a_citation_with_a_comma_in_its_file_name_is_verified_once_served() -> None:
+    registry = CitationRegistry()
+    registry.record("tenant", "session", ["[Plan, rev B.pdf, page 3]\nM8 screws"])
+    result = registry.verify("tenant", "session", "M8 [Plan, rev B.pdf, page 3]")
+    assert [verdict.status for verdict in result.checked] == ["verified"]
 
 
 def test_spreadsheet_citation_is_verified_once_served() -> None:
