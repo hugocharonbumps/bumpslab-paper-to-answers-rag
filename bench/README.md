@@ -21,7 +21,23 @@ mechanically. `absent` questions have no answer in the corpus.
 uv run python -I bench/tools/check_questions.py
 ```
 
+Two tools help when writing or checking a question by hand: `peek.py` prints
+the text of a location of the corpus, `render.py` writes PDF pages as PNG for
+the pages that must be read as images.
+
+```bash
+uv run python -I bench/tools/peek.py <maxchars> <id>:<page>[:<start>] ...
+```
+
+```bash
+uv run python -I bench/tools/render.py <file.pdf> <outdir> <pages, e.g. 1,3-5> [scale] [crop]
+```
+
 Known limits: live sources (the HTML pages, two CSV files) will drift and
 `download.py` will then report a mismatch; some answer values also occur
 elsewhere in the corpus and are told apart only by the entity the question
-names (`tools/uniqueness.py` lists them); no harness and no measurement yet.
+names (`tools/uniqueness.py` lists them); no reference figures are published yet.
+
+`tools/measure_chunking.py` measures the chunking on the parsed corpus without
+any model, and `atlas evaluate bench/questions.yaml` scores the search once
+the corpus is ingested.
