@@ -82,11 +82,11 @@ def letterhead_lines(path: Path) -> list[str]:
     """
     try:
         import pypdfium2 as pdfium
-    except Exception:  # pragma: no cover - dependency missing
+    except Exception:  # dependency missing
         return []
 
     try:
         doc = pdfium.PdfDocument(path)
         return shared_lines([doc[i].get_textpage().get_text_range() for i in range(len(doc))])
-    except Exception:  # pragma: no cover - PDF unreadable by pdfium
+    except Exception:  # PDF unreadable by pdfium
         return []

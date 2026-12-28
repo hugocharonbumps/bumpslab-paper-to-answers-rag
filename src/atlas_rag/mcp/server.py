@@ -29,6 +29,7 @@ import mcp_types as types
 from mcp.server.lowlevel.server import Server
 from mcp.shared.exceptions import MCPError
 
+from atlas_rag import __version__
 from atlas_rag.mcp import prompts, tools, verify
 from atlas_rag.mcp.citation_registry import CitationRegistry
 from atlas_rag.mcp.house_rules import load_house_rules
@@ -40,7 +41,7 @@ if TYPE_CHECKING:
     from atlas_rag.mcp.context import TenantContextResolver
 
 SERVER_NAME = "atlas"
-SERVER_VERSION = "0.1.0"
+SERVER_VERSION = __version__
 
 CITATION_RULE = (
     "State no technical value (dimension, tolerance, material, rating, price, lead "

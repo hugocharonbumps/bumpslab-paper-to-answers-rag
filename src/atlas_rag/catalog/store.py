@@ -243,13 +243,14 @@ class DocumentCatalogStore:
             The id of the document.
         """
         doc_id = compute_document_id(self.tenant_id, storage_key)
+        filename = await self._cited_name_for(doc_id, file_path, filename)
         now = datetime.now(UTC)
         values: dict[str, Any] = {
             "id": doc_id,
             "tenant_id": self.tenant_id,
             "storage_key": storage_key,
             "file_path": file_path,
-            "doc_slug": path_to_slug(file_path),
+            "doc_slug": await self._slug_for(doc_id, file_path),
             "filename": filename,
             "title": title,
             "media_type": media_type,
@@ -266,6 +267,36 @@ class DocumentCatalogStore:
             await session.execute(_upsert_statement(dialect, values))
             await session.commit()
         return doc_id
+
+    async def _cited_name_for(self, doc_id: uuid.UUID, file_path: str, filename: str) -> str:
+        """The name document ``doc_id`` is cited by: the one it has, else a free one.
+
+        A citation is ``[file, page N]``: two files of the same name in two
+        folders would be cited alike, and a reader could not tell which one a
+        value comes from. The second one is cited by its path in the corpus.
+        """
+        own = await self._one(documents_table.c.id == doc_id)
+        if own is not None:
+            return str(own.filename)
+        if await self._one(documents_table.c.filename == filename) is None:
+            return filename
+        return file_path
+
+    async def _slug_for(self, doc_id: uuid.UUID, file_path: str) -> str:
+        """The slug of document ``doc_id``: the one it has, else a free one.
+
+        ``path_to_slug`` drops the extension and folds punctuation, so
+        ``pump.pdf`` and ``pump.docx`` map to the same slug, and a name without
+        a Latin letter or digit maps to none. The second document then takes
+        the slug followed by the start of its id, which never changes.
+        """
+        own = await self._one(documents_table.c.id == doc_id)
+        if own is not None:
+            return str(own.doc_slug)
+        slug = path_to_slug(file_path)
+        if slug and await self._one(documents_table.c.doc_slug == slug) is None:
+            return slug
+        return f"{slug}-{doc_id.hex[:8]}".lstrip("-")
 
     async def update_status(
         self,

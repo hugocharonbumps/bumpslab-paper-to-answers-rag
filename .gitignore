@@ -26,6 +26,7 @@ htmlcov/
 # Your corpus's own files; the `.example` versions are tracked.
 /rules.md
 /questions.yaml
+/corpus-notes.md
 
 # Local data written by `atlas ingest` and `atlas serve`.
 atlas_data/

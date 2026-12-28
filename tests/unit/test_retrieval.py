@@ -61,7 +61,7 @@ def _rerank_high(_query: str, hits: list[SearchHit], *_args: Any, **kwargs: Any)
 
 def _retrieve(store: FakeStore, **kwargs: Any) -> Any:
     kwargs.setdefault("settings", Settings())
-    return retrieve("flange torque?", store=store, embed_query_fn=_embed, **kwargs)  # type: ignore[arg-type]
+    return retrieve("flange torque?", store=store, embed_query_fn=_embed, **kwargs)
 
 
 TWO_HITS = [_hit("a", "first"), _hit("b", "second")]
@@ -161,14 +161,45 @@ def test_after_an_outage_coverage_is_unknown_not_low(monkeypatch: pytest.MonkeyP
     # Search scores are not on the scale the thresholds are set for.
     monkeypatch.setattr(pipeline_module, "rerank_hits", _rerank_down)
     coverage = _retrieve(FakeStore(TWO_HITS)).coverage
-    assert coverage.level == "UNKNOWN" and coverage.is_low is False
+    assert coverage.level == "UNKNOWN"
 
 
 def test_skipping_rerank_is_not_an_outage(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(pipeline_module, "rerank_hits", _rerank_down)
     result = _retrieve(FakeStore(TWO_HITS), use_rerank=False)
     assert result.rerank_degraded is False and result.used_rerank is False
-    assert result.coverage.level == "LOW"
+    # Search scores are not rerank scores: no level is claimed, HIGH least of all.
+    assert result.coverage.level == "UNKNOWN"
+    assert "no rerank" in result.coverage.reason
+
+
+def test_the_query_is_normalised_for_every_caller() -> None:
+    """HTTP, the CLI and ``atlas evaluate`` search the way the MCP tool does."""
+    seen: list[str] = []
+
+    def embed(query: str, settings: Settings) -> list[float]:
+        seen.append(query)
+        return [0.1] * settings.cohere_embed_dimensions
+
+    store = FakeStore(TWO_HITS, with_sparse=True)
+    retrieve(
+        "10\u201320\u00a0kV AB\u00ad12",
+        settings=Settings(),
+        store=store,
+        sparse_encoder=HashedBM25(),
+        embed_query_fn=embed,
+        use_rerank=False,
+    )
+    assert seen == ["10-20 kV AB-12"]
+    expected = HashedBM25().encode("10-20 kV AB-12")
+    assert store.calls[0]["sparse"] == (expected.indices, expected.values)
+
+
+def test_a_search_without_rerank_never_claims_a_strong_match() -> None:
+    """The best hit of a fused search scores 0.5: that is not a HIGH coverage."""
+    hits = [_hit("a", "first", score=0.5), _hit("b", "second", score=0.33)]
+    result = _retrieve(FakeStore(hits), settings=Settings(rerank_provider="none"), use_rerank=False)
+    assert result.coverage.level == "UNKNOWN"
 
 
 def test_the_default_reranker_gives_a_calibrated_coverage(monkeypatch: pytest.MonkeyPatch) -> None:

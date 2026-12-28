@@ -5,13 +5,17 @@ The wrapper must not read, write or delete outside ``tenants/<tenant_id>/``.
 
 from __future__ import annotations
 
+import io
 from typing import TYPE_CHECKING
 
 import pytest
+from botocore.exceptions import ClientError
 
+from atlas_rag.config import Settings
 from atlas_rag.storage.corpus_storage import (
     CorpusStorageError,
     LocalCorpusStorage,
+    S3CorpusStorage,
     build_corpus_storage,
 )
 from atlas_rag.storage.tenant_scoped_corpus_storage import (
@@ -43,11 +47,6 @@ class TestLocalCorpusStorage:
         assert not store.exists("nope.pdf")
         with pytest.raises(CorpusStorageError):
             store.read_bytes("nope.pdf")
-
-    def test_open_stream_chunks(self, corpus: Path) -> None:
-        store = LocalCorpusStorage(corpus)
-        with store.open_stream("projects/a1/doc.pdf") as stream:
-            assert stream.read().startswith(b"%PDF-")
 
     def test_path_traversal_is_blocked(self, corpus: Path) -> None:
         store = LocalCorpusStorage(corpus)
@@ -88,17 +87,52 @@ class _S3Settings:
         self.s3_prefix = kw.get("s3_prefix", "")
 
 
+class TestDeletePrefix:
+    def test_removes_the_folder_and_nothing_else(self, corpus: Path) -> None:
+        store = LocalCorpusStorage(corpus)
+        store.write_bytes("pages/doc-1/page_001.png", b"a")
+        store.write_bytes("pages/doc-1/page_002.png", b"b")
+        store.write_bytes("pages/doc-10/page_001.png", b"c")
+        store.delete_prefix("pages/doc-1")
+        assert not store.exists("pages/doc-1/page_001.png")
+        assert not store.exists("pages/doc-1/page_002.png")
+        assert store.exists("pages/doc-10/page_001.png")
+        store.delete_prefix("pages/doc-1")  # nothing left: not an error
+
+    def test_never_the_whole_corpus(self, corpus: Path) -> None:
+        with pytest.raises(CorpusStorageError):
+            LocalCorpusStorage(corpus).delete_prefix("")
+
+    def test_a_tenant_cannot_delete_under_another(self, corpus: Path) -> None:
+        raw = LocalCorpusStorage(corpus)
+        other = TenantScopedCorpusStorage(raw, "tenant-b")
+        key = other.scoped_key("pages/doc-1/page_001.png")
+        other.write_bytes(key, b"a")
+        mine = TenantScopedCorpusStorage(raw, "tenant-a")
+        with pytest.raises(CorpusStorageError):
+            mine.delete_prefix(other.scoped_key("pages/doc-1"))
+        assert other.exists(key)
+
+
 class TestBuildCorpusStorage:
     def test_local_with_path(self, tmp_path: Path) -> None:
-        store = build_corpus_storage(_S3Settings(corpus_path=tmp_path))  # type: ignore[arg-type]
+        store = build_corpus_storage(_S3Settings(corpus_path=tmp_path))
         assert isinstance(store, LocalCorpusStorage)
 
     def test_local_without_path_is_none(self) -> None:
-        assert build_corpus_storage(_S3Settings()) is None  # type: ignore[arg-type]
+        assert build_corpus_storage(_S3Settings()) is None
 
-    def test_s3_misconfigured_is_none(self) -> None:
-        s = _S3Settings(corpus_storage_backend="s3")  # no bucket, no endpoint
-        assert build_corpus_storage(s) is None  # type: ignore[arg-type]
+    def test_s3_without_a_bucket_is_refused(self) -> None:
+        """Never the local disk in place of the bucket the operator asked for."""
+        s = _S3Settings(corpus_storage_backend="s3", s3_endpoint_url="http://minio:9000")
+        with pytest.raises(ValueError, match="S3_BUCKET"):
+            build_corpus_storage(s)
+
+    def test_s3_without_an_endpoint_is_aws(self) -> None:
+        s = Settings(
+            _env_file=None, corpus_storage_backend="s3", s3_bucket="corpus", s3_region="eu-west-1"
+        )
+        assert isinstance(build_corpus_storage(s), S3CorpusStorage)
 
 
 # --- TenantScopedCorpusStorage ---
@@ -134,8 +168,6 @@ class TestTenantScopedCorpusStorageRoundTrip:
         scoped.write_bytes(key, b"%PDF-1.4 tenant a report")
         assert scoped.exists(key)
         assert scoped.read_bytes(key) == b"%PDF-1.4 tenant a report"
-        with scoped.open_stream(key) as f:
-            assert f.read() == b"%PDF-1.4 tenant a report"
 
     def test_delete_removes_the_object(self, corpus: Path) -> None:
         scoped = TenantScopedCorpusStorage(LocalCorpusStorage(corpus), "tenant-a")
@@ -227,3 +259,108 @@ class TestTenantScopedCorpusStorageIsolation:
         assert scoped_b.read_bytes(key_b) == b"tenant B content"
         with pytest.raises(CorpusStorageError):
             scoped_a.read_bytes(key_b)
+
+
+# --- S3, against an in-memory bucket ---
+
+
+class _Bucket:
+    """The calls ``S3CorpusStorage`` makes, on a dictionary."""
+
+    def __init__(self) -> None:
+        self.objects: dict[str, bytes] = {}
+
+    def _missing(self, operation: str) -> ClientError:
+        return ClientError({"Error": {"Code": "NoSuchKey", "Message": "missing"}}, operation)
+
+    def head_object(self, *, Bucket: str, Key: str) -> dict[str, object]:
+        assert Bucket == "corpus"
+        if Key not in self.objects:
+            raise self._missing("HeadObject")
+        return {}
+
+    def get_object(self, *, Bucket: str, Key: str) -> dict[str, object]:
+        assert Bucket == "corpus"
+        if Key not in self.objects:
+            raise self._missing("GetObject")
+        return {"Body": io.BytesIO(self.objects[Key])}
+
+    def put_object(self, *, Bucket: str, Key: str, Body: bytes) -> None:
+        assert Bucket == "corpus"
+        self.objects[Key] = Body
+
+    def delete_object(self, *, Bucket: str, Key: str) -> None:
+        assert Bucket == "corpus"
+        self.objects.pop(Key, None)
+
+    def get_paginator(self, name: str) -> _Bucket:
+        assert name == "list_objects_v2"
+        return self
+
+    def paginate(self, *, Bucket: str, Prefix: str) -> list[dict[str, object]]:
+        assert Bucket == "corpus"
+        found = [{"Key": key} for key in sorted(self.objects) if key.startswith(Prefix)]
+        # Two pages, as a real listing of a large folder.
+        return [{"Contents": found[:1]}, {"Contents": found[1:]}]
+
+    def delete_objects(self, *, Bucket: str, Delete: dict[str, list[dict[str, str]]]) -> None:
+        assert Bucket == "corpus"
+        for item in Delete["Objects"]:
+            self.objects.pop(item["Key"], None)
+
+
+@pytest.fixture
+def bucket(monkeypatch: pytest.MonkeyPatch) -> _Bucket:
+    fake = _Bucket()
+    monkeypatch.setattr("boto3.client", lambda *_args, **_kwargs: fake)
+    return fake
+
+
+def _s3(prefix: str = "atlas") -> S3CorpusStorage:
+    return S3CorpusStorage(
+        endpoint_url=None,
+        bucket="corpus",
+        access_key_id="id",
+        secret_access_key="secret",
+        prefix=prefix,
+    )
+
+
+def test_s3_writes_under_its_prefix_and_reads_back(bucket: _Bucket) -> None:
+    store = _s3(prefix="/atlas/")
+    store.write_bytes("tenants/a/documents/note.md", b"hello")
+    assert list(bucket.objects) == ["atlas/tenants/a/documents/note.md"]
+    assert store.exists("tenants/a/documents/note.md")
+    assert store.read_bytes("tenants/a/documents/note.md") == b"hello"
+
+    store.delete("tenants/a/documents/note.md")
+    assert not store.exists("tenants/a/documents/note.md")
+    with pytest.raises(CorpusStorageError, match="S3 get failed"):
+        store.read_bytes("tenants/a/documents/note.md")
+
+
+def test_s3_without_a_prefix_uses_the_key_as_it_is(bucket: _Bucket) -> None:
+    _s3(prefix="").write_bytes("tenants/a/x.pdf", b"x")
+    assert list(bucket.objects) == ["tenants/a/x.pdf"]
+
+
+def test_s3_delete_prefix_removes_that_folder_only(bucket: _Bucket) -> None:
+    store = _s3()
+    for key in (
+        "pages/doc-1/page_001.png",
+        "pages/doc-1/page_002.png",
+        "pages/doc-10/page_001.png",
+    ):
+        store.write_bytes(key, b"png")
+    store.delete_prefix("pages/doc-1")
+    assert list(bucket.objects) == ["atlas/pages/doc-10/page_001.png"]
+
+
+def test_the_s3_backend_is_built_from_the_settings(bucket: _Bucket) -> None:
+    settings = Settings(
+        _env_file=None, corpus_storage_backend="s3", s3_bucket="corpus", s3_prefix="atlas"
+    )
+    store = build_corpus_storage(settings)
+    assert isinstance(store, S3CorpusStorage)
+    store.write_bytes("a.txt", b"a")
+    assert list(bucket.objects) == ["atlas/a.txt"]

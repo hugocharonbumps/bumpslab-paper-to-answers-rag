@@ -30,6 +30,14 @@ def test_tokenize_keeps_decimals_and_accents() -> None:
     assert tokenize("Tolérance ±0.05 mm, IP65") == ["tolérance", "0.05", "mm", "ip65"]
 
 
+def test_a_word_that_ends_a_sentence_is_the_word() -> None:
+    """The full stop, slash or hyphen after a word is not part of it."""
+    tokens = tokenize("Torque the pump. Step 12. Ref XR-2400. See A/B/ and pre-")
+    assert "pump" in tokens and "12" in tokens and "xr-2400" in tokens
+    assert not [token for token in tokens if token[-1] in "-/."]
+    assert tokenize("pump") == tokenize("pump.")
+
+
 def test_tokenize_of_nothing_is_empty() -> None:
     assert tokenize("") == []
     assert tokenize("  ¦ — ") == []

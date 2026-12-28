@@ -26,10 +26,14 @@ from __future__ import annotations
 import csv
 import io
 import math
+from collections import Counter
 from datetime import date, datetime, time
+from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, Field
+
+from atlas_rag.utils.text import decode_text
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -40,6 +44,8 @@ DEFAULT_MAX_ROWS = 20_000
 
 #: How many leading rows are inspected to find the header row.
 _HEADER_SCAN_ROWS = 30
+#: Whole numbers in this range are accepted as column names (a year).
+_FIRST_YEAR, _LAST_YEAR = 1900, 2100
 
 #: How many rows the sheet card shows as a sample.
 _CARD_SAMPLE_ROWS = 3
@@ -100,9 +106,10 @@ def format_cell(value: Any) -> str:
             return ""
         if value.is_integer():
             return str(int(value))
-        # 10 significant digits: enough for money and measurements, and it
-        # hides binary noise (0.1 + 0.2 reads 0.3, not 0.30000000000000004).
-        return format(value, ".10g")
+        # 15 significant digits is what a float holds exactly: an amount keeps
+        # its cents and binary noise is hidden (0.1 + 0.2 reads 0.3, not
+        # 0.30000000000000004). Written in full, never as 1.2e+10.
+        return format(Decimal(format(value, ".15g")), "f")
     return " ".join(str(value).split())
 
 
@@ -145,21 +152,50 @@ def _is_text(value: Any) -> bool:
     return False
 
 
+def _is_year(value: Any) -> bool:
+    """A whole number a column can be named after: ``2024``, as a number or as text."""
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, str):
+        value = int(value) if value.strip().isdigit() else None
+    if isinstance(value, float):
+        value = int(value) if value.is_integer() else None
+    return isinstance(value, int) and _FIRST_YEAR <= value <= _LAST_YEAR
+
+
+def _names_columns(filled: list[Any]) -> bool:
+    """Whether the filled cells of a row read as column names.
+
+    Text, and years: a table of figures per year is headed ``Item, 2023,
+    2024``. The years must differ, since two columns do not share a name, and
+    one cell at least must be text, or a row of figures would pass. One value
+    repeated on every cell is a title merged across the table, not its header.
+    """
+    if len(filled) > 1 and len({str(v) for v in filled}) == 1:
+        return False
+    years = [v for v in filled if _is_year(v)]
+    texts = [v for v in filled if _is_text(v)]
+    if not texts or len(texts) + len(years) != len(filled):
+        return False
+    return len({int(float(str(y))) for y in years}) == len(years)
+
+
 def _find_header(raw_rows: list[tuple[int, list[Any]]]) -> int | None:
     """Position, in ``raw_rows``, of the row that names the columns.
 
-    A header row is mostly filled and holds only text. "Mostly filled" is
-    measured against the widest of the first rows, so a title sitting alone in
-    A1 above a ten-column table is not mistaken for the header.
+    A header row is mostly filled and holds column names. "Mostly filled" is
+    measured against the widest of the first rows, and is never one cell when
+    the table has several columns: a title sitting alone in A1 is not the
+    header of the two columns below it.
     """
     scanned = raw_rows[:_HEADER_SCAN_ROWS]
     if not scanned:
         return None
     widest = max(sum(1 for v in values if v not in (None, "")) for _, values in scanned)
-    needed = max(1, math.ceil(widest / 2))
+    needed = max(min(2, widest), math.ceil(widest / 2))
     for position, (_, values) in enumerate(scanned):
         filled = [v for v in values if v not in (None, "")]
-        if len(filled) >= needed and all(_is_text(v) for v in filled):
+        if len(filled) >= needed and _names_columns(filled):
             return position
     return None
 
@@ -191,8 +227,9 @@ def _build_sheet(
         number, values = raw_rows[header_position]
         header = _name_columns([format_cell(v) for v in values], width)
         header_row = number
+        # A cell merged across the row is read once per column: say it once.
         preamble = [
-            " ".join(c for c in (format_cell(v) for v in values) if c)
+            " ".join(dict.fromkeys(c for c in (format_cell(v) for v in values) if c))
             for _, values in raw_rows[:header_position]
         ]
         data = raw_rows[header_position + 1 :]
@@ -259,39 +296,27 @@ def read_workbook(path: Path, *, max_rows: int = DEFAULT_MAX_ROWS) -> list[Sheet
     return sheets
 
 
-def _decode(raw: bytes) -> str:
-    """Decode as strict UTF-8, then as Windows-1252; never a statistical guess.
-
-    A guess would make the reading of a file depend on its content, and a
-    wrongly decoded header is a wrong column name, not an error.
-    """
-    try:
-        return raw.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        return raw.decode("cp1252", errors="replace")
-
-
 def _sniff_delimiter(text: str) -> str:
-    """The delimiter that gives a constant column count over the first lines.
+    """The delimiter that gives the same column count on most of the first lines.
 
     Not ``csv.Sniffer``, which is fooled by a comma inside a value: a constant
-    width is the property a table actually has.
+    width is the property a table actually has. Most lines, not all: a title
+    above the table or a total below it has its own width.
     """
     sample = [line for line in text.splitlines() if line.strip()][:20]
-    best, best_width = ",", 1
+    best, best_score = ",", (0, 1)
     for delimiter in _DELIMITERS:
-        widths = {len(row) for row in csv.reader(sample, delimiter=delimiter)}
-        if len(widths) == 1:
-            width = widths.pop()
-            if width > best_width:
-                best, best_width = delimiter, width
+        widths = Counter(len(row) for row in csv.reader(sample, delimiter=delimiter))
+        width, lines = widths.most_common(1)[0]
+        if width > 1 and lines * 2 > len(sample) and (lines, width) > best_score:
+            best, best_score = delimiter, (lines, width)
     return best
 
 
 def read_delimited(path: Path, *, max_rows: int = DEFAULT_MAX_ROWS) -> list[SheetData]:
     """Read a ``.csv`` / ``.tsv`` file as a one-sheet workbook."""
     try:
-        text = _decode(path.read_bytes())
+        text = decode_text(path.read_bytes())
     except OSError as exc:
         raise SpreadsheetError(f"cannot read {path.name}: {exc}") from exc
     delimiter = "\t" if path.suffix.lower() == ".tsv" else _sniff_delimiter(text)

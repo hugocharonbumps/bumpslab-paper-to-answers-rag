@@ -23,6 +23,9 @@ dependencies = [
     "pillow>=11.0.0",
     "lingua-language-detector>=2.0.2",
     "openpyxl>=3.1.0",
+    # Both come with docling; declared because the parser imports them directly.
+    "python-pptx>=1.0.0",
+    "numpy>=1.26.0",
     # Chunking
     "llama-index-core>=0.12.0",
     # Transitive through llama-index-core, pinned on purpose: nltk 3.10 refuses
@@ -88,13 +91,11 @@ src = ["src"]
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "C4", "UP", "ARG", "SIM", "TCH", "RUF"]
 ignore = ["E501"]
-allowed-confusables = ["×"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["atlas_rag"]
 
 [tool.ruff.lint.per-file-ignores]
-"src/atlas_rag/ingestion/parser.py" = ["TC001", "TC002", "TC003"]
 "src/atlas_rag/catalog/models.py" = ["TC001", "TC002", "TC003"]
 
 [tool.ruff.format]

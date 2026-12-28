@@ -95,3 +95,12 @@ def test_rerank_empty_input_returns_empty() -> None:
     fake = _FakeCohereClient(ordering=[])
     assert rerank_hits("q", [], _settings(), client=fake) == []
     assert fake.calls == []
+
+
+def test_a_described_page_is_ranked_on_its_description_too() -> None:
+    """The description is not served, yet a drawing must not lose its rank for it."""
+    described = _hit("a", "")
+    described.payload["vision_description"] = "Relay K3 wired to terminal X1."
+    client = _FakeCohereClient([(0, 0.9), (1, 0.1)])
+    rerank_hits("relay K3", [described, _hit("b", "Torque 24 Nm")], _settings(), client=client)
+    assert client.calls[0]["documents"] == ["Relay K3 wired to terminal X1.", "Torque 24 Nm"]

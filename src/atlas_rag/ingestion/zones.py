@@ -13,6 +13,8 @@ from __future__ import annotations
 import collections
 from typing import Any, NamedTuple
 
+from atlas_rag.utils.page_frame import upright_box
+
 #: Maximum thickness of a rule, in points. Thicker, it is a filled area.
 _RULE_MAX_THICKNESS = 1.5
 
@@ -54,18 +56,6 @@ class RelativeZone(NamedTuple):
     #: Number of aligned rules, kept for diagnosis only.
     rule_count: int
 
-    def crop(self, image: Any) -> Any:
-        """Return ``image`` (PIL) cropped to this zone."""
-        width, height = image.size
-        return image.crop(
-            (
-                max(0, int(self.left * width)),
-                max(0, int(self.top * height)),
-                min(width, int(self.right * width)),
-                min(height, int(self.bottom * height)),
-            )
-        )
-
 
 def _overlap(a: tuple[float, ...], b: tuple[float, ...]) -> bool:
     """Whether two PDF boxes overlap or touch."""
@@ -80,19 +70,22 @@ def table_zones(page: Any) -> list[RelativeZone]:
     """
     try:
         import pypdfium2.raw as pdfium_raw
-    except Exception:  # pragma: no cover - dependency missing
+    except Exception:  # dependency missing
         return []
 
     try:
         page_width, page_height = page.get_size()
         if page_width <= 0 or page_height <= 0:
             return []
+        rotation = page.get_rotation()
 
         rules: list[tuple[float, float, float, float]] = []
         texts: list[tuple[float, float, float, float]] = []
         for obj in page.get_objects(max_depth=4):
             try:
-                x0, y0, x1, y1 = obj.get_bounds()
+                # In the frame the page is shown in, which is the frame of
+                # its image: a rotated page is drawn sideways.
+                x0, y0, x1, y1 = upright_box(obj.get_bounds(), (page_width, page_height), rotation)
             except Exception:
                 continue
             if obj.type == pdfium_raw.FPDF_PAGEOBJ_PATH:
@@ -149,5 +142,5 @@ def table_zones(page: Any) -> list[RelativeZone]:
             for x0, y0, x1, y1, text_count, rule_count in merged
         ]
         return sorted(result, key=lambda z: -z.text_count)
-    except Exception:  # pragma: no cover - PDF unreadable by pdfium
+    except Exception:  # PDF unreadable by pdfium
         return []

@@ -34,8 +34,8 @@ suite is green: more than one means something was not tested.
    argument: the tenant comes from the transport.
 2. **No value without a source.** Whatever an interface returns as content
    carries its `[file, page N]` citation. A reading that may be wrong (a
-   model's interpretation of a wiring diagram) is not indexed: the page image
-   is served and the host reads it.
+   model's interpretation of a wiring diagram) is not served as content: it
+   only helps to find the page, whose image is served and read by the host.
 3. **Nothing computed from a search.** A search returns a handful of extracts.
    A sum, a count or a ranking is computed by the host over the whole document,
    read with `fetch_document`.

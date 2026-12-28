@@ -21,11 +21,12 @@ from PIL import Image
 from pydantic import BaseModel, Field, model_validator
 from tenacity import (
     retry,
-    retry_if_exception_type,
+    retry_if_exception,
     stop_after_attempt,
     wait_exponential,
 )
 
+from atlas_rag.providers.base import is_transient
 from atlas_rag.utils.logging import get_logger
 
 if TYPE_CHECKING:
@@ -289,7 +290,7 @@ def _image_to_b64(
 @retry(
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1.5, min=1, max=20),
-    retry=retry_if_exception_type(Exception),
+    retry=retry_if_exception(is_transient),
     reraise=True,
 )
 def _call_vision(client: Any, **kwargs: Any) -> Any:
@@ -341,6 +342,15 @@ def context_blocks(page_text: str | None, budget: int) -> list[str]:
     return blocks
 
 
+_TRUNCATED = "the description was cut at the output limit: a partial reading is not kept"
+
+
+def _refuse_empty(description: SchemaDescription) -> None:
+    """Raise when the model described nothing: that is a failed page, not a read one."""
+    if not description.to_embedding_text().strip():
+        raise VisionError("the model returned an empty description")
+
+
 def describe_schema(
     image_path: Path,
     settings: Settings,
@@ -348,7 +358,6 @@ def describe_schema(
     page_text: str | None = None,
     zone: tuple[float, float, float, float] | None = None,
     client: Any | None = None,
-    model: str | None = None,
 ) -> SchemaDescription:
     """Return a structured reading of the page image at ``image_path``.
 
@@ -360,8 +369,6 @@ def describe_schema(
             fractions; ``None`` reads the whole image.
         client: Anthropic client to use. When given it is always used,
             whatever ``settings.vision_provider`` says.
-        model: Model override; defaults to ``settings.vision_model``, then
-            ``settings.anthropic_model_default``.
 
     Raises:
         VisionError: If the image is missing, the provider is not configured,
@@ -371,9 +378,7 @@ def describe_schema(
         raise VisionError(f"image not found: {image_path}")
 
     if client is None and settings.vision_provider == "openai_compatible":
-        return _describe_via_openai_compatible(
-            image_path, settings, page_text=page_text, model=model, zone=zone
-        )
+        return _describe_via_openai_compatible(image_path, settings, page_text=page_text, zone=zone)
 
     if client is None:
         import anthropic
@@ -383,7 +388,7 @@ def describe_schema(
             raise VisionError("ANTHROPIC_API_KEY is empty.")
         client = anthropic.Anthropic(api_key=api_key)
 
-    model = model or settings.vision_model or settings.anthropic_model_default
+    model = settings.vision_model or settings.anthropic_model_default
     media_type, b64 = _image_to_b64(image_path, zone)
 
     user_blocks: list[dict[str, Any]] = [
@@ -413,11 +418,14 @@ def describe_schema(
     except Exception as exc:
         raise VisionError(f"Vision call failed: {exc}") from exc
 
+    if getattr(response, "stop_reason", None) == "max_tokens":
+        raise VisionError(_TRUNCATED)
     data = _extract_tool_input(response)
     try:
         description = SchemaDescription.model_validate(data)
     except Exception as exc:
         raise VisionError(f"Vision output failed validation: {exc}") from exc
+    _refuse_empty(description)
 
     usage = getattr(response, "usage", None)
     log.info(
@@ -453,7 +461,6 @@ def _describe_via_openai_compatible(
     settings: Settings,
     *,
     page_text: str | None = None,
-    model: str | None = None,
     zone: tuple[float, float, float, float] | None = None,
 ) -> SchemaDescription:
     """Read the page through any OpenAI-compatible server, local or hosted.
@@ -463,7 +470,7 @@ def _describe_via_openai_compatible(
     """
     import httpx
 
-    model = model or settings.vision_model
+    model = settings.vision_model
     if not settings.vision_base_url or not model:
         raise VisionError(
             "vision_provider='openai_compatible' needs VISION_BASE_URL and VISION_MODEL."
@@ -489,7 +496,7 @@ def _describe_via_openai_compatible(
     @retry(
         stop=stop_after_attempt(3),
         wait=wait_exponential(multiplier=1.5, min=1, max=20),
-        retry=retry_if_exception_type(Exception),
+        retry=retry_if_exception(is_transient),
         reraise=True,
     )
     def _post() -> Any:
@@ -523,7 +530,10 @@ def _describe_via_openai_compatible(
     except Exception as exc:
         raise VisionError(f"Vision call failed (openai_compatible): {exc}") from exc
 
-    message = (payload.get("choices") or [{}])[0].get("message") or {}
+    choice = (payload.get("choices") or [{}])[0]
+    if choice.get("finish_reason") == "length":
+        raise VisionError(_TRUNCATED)
+    message = choice.get("message") or {}
     calls = message.get("tool_calls") or []
     if not calls:
         # Quote what the model said instead: a refusal explains itself.
@@ -535,6 +545,7 @@ def _describe_via_openai_compatible(
         description = SchemaDescription.model_validate(data)
     except Exception as exc:
         raise VisionError(f"Vision output failed validation (openai_compatible): {exc}") from exc
+    _refuse_empty(description)
 
     usage = payload.get("usage") or {}
     log.info(

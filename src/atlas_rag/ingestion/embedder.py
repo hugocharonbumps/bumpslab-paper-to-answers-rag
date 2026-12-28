@@ -206,37 +206,6 @@ def embed_query(
     return _resolve_embedder(settings, client, embedder).embed_queries([query])[0]
 
 
-def embed_queries(
-    queries: list[str],
-    settings: Settings,
-    client: Any | None = None,
-    *,
-    embedder: Embedder | None = None,
-) -> list[list[float]]:
-    """Embed several query strings as dense vectors, in batches.
-
-    Args:
-        queries: The query strings; none may be empty or blank.
-        settings: Application settings.
-        client: Cohere client to use; forces the Cohere embedder.
-        embedder: Embedder to use; wins over ``client`` and the settings.
-
-    Raises:
-        EmbeddingError: If a query is empty or blank.
-    """
-    if not queries:
-        return []
-    if any(not q or not q.strip() for q in queries):
-        raise EmbeddingError("embed_queries received an empty query string")
-
-    embedder = _resolve_embedder(settings, client, embedder)
-    out: list[list[float]] = []
-    bs = settings.cohere_embed_batch_size
-    for start in range(0, len(queries), bs):
-        out.extend(embedder.embed_queries(queries[start : start + bs]))
-    return out
-
-
 def embed_query_sparse(
     query: str, sparse_encoder: SparseEncoder
 ) -> tuple[list[int], list[float]] | None:

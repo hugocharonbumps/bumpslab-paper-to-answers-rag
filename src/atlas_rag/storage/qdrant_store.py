@@ -9,7 +9,6 @@ vectors blur.
 
 from __future__ import annotations
 
-import uuid
 import warnings
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -58,15 +57,6 @@ class SearchHit:
     chunk_id: str
     score: float
     payload: dict[str, Any]
-
-
-# Qdrant point ids must be UUIDs or unsigned ints. Chunk ids are slugs, so a
-# UUID is derived from them and the slug is kept in the payload.
-_UUID_NAMESPACE = uuid.UUID("00000000-0000-0000-0000-00000000c0c0")
-
-
-def _slug_to_uuid(chunk_id: str) -> str:
-    return str(uuid.uuid5(_UUID_NAMESPACE, chunk_id))
 
 
 def build_client(settings: Settings) -> QdrantClient:
@@ -208,33 +198,6 @@ class QdrantStore:
                 "comparable: re-ingest into a new collection, or restore the original setting."
             )
 
-    def upsert_chunks(
-        self,
-        embedded: list[
-            tuple[
-                str,  # chunk_id (slug)
-                list[float],  # dense vector
-                tuple[list[int], list[float]] | None,  # sparse (indices, values), or None
-                dict[str, Any],  # payload
-            ]
-        ],
-        batch_size: int = 64,
-    ) -> int:
-        """Upsert ``(chunk_id, dense, sparse or None, payload)`` tuples in batches.
-
-        The point id is derived from the chunk id alone, with no tenant in it.
-        ``TenantScopedStore.upsert_chunks`` derives a tenant-scoped id and
-        calls :meth:`upsert_points` instead.
-
-        Returns:
-            The number of points written.
-        """
-        rows = [
-            (_slug_to_uuid(chunk_id), chunk_id, dense, sparse, payload)
-            for chunk_id, dense, sparse, payload in embedded
-        ]
-        return self.upsert_points(rows, batch_size=batch_size)
-
     def upsert_points(
         self,
         points: list[
@@ -288,6 +251,16 @@ class QdrantStore:
             collection_name=self.collection,
             points_selector=FilterSelector(filter=_build_filter(points_filter)),
         )
+
+    def delete_points(self, point_ids: list[str]) -> None:
+        """Delete the points with these ids. An id that is not there is ignored."""
+        from qdrant_client.models import PointIdsList
+
+        if point_ids:
+            self.client.delete(
+                collection_name=self.collection,
+                points_selector=PointIdsList(points=list(point_ids)),
+            )
 
     def search(
         self,

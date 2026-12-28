@@ -47,7 +47,10 @@ VERIFY_ANSWER_SCHEMA: dict[str, Any] = {
 
 
 def _summarize(
-    pool_available: bool, checked: list[CitationVerdict], unresolved: list[CitationVerdict]
+    pool_available: bool,
+    checked: list[CitationVerdict],
+    unresolved: list[CitationVerdict],
+    undetermined: list[CitationVerdict],
 ) -> str:
     if not checked:
         return "No [file, page N] citation found in this text."
@@ -62,6 +65,13 @@ def _summarize(
         return (
             f"{len(unresolved)} of {len(checked)} citation(s) match NO extract served in "
             f"this session: {listed}."
+        )
+    if undetermined:
+        listed = ", ".join(c.literal for c in undetermined)
+        return (
+            f"{len(undetermined)} of {len(checked)} citation(s) are UNDETERMINED, not "
+            "invented: this session was served more extracts than the server remembers. "
+            f"Read the page again with fetch_document, then check again: {listed}."
         )
     return f"{len(checked)} citation(s) checked: all match an extract served in this session."
 
@@ -88,7 +98,9 @@ async def verify_answer(
         content=[
             types.TextContent(
                 type="text",
-                text=_summarize(result.pool_available, result.checked, result.unresolved),
+                text=_summarize(
+                    result.pool_available, result.checked, result.unresolved, result.undetermined
+                ),
             )
         ],
         structured_content={

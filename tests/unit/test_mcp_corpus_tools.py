@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 import mcp_types as types
 import pytest
 from mcp import Client
+from mcp.shared.exceptions import MCPError
 from PIL import Image
 from qdrant_client import QdrantClient
 
@@ -20,7 +21,9 @@ from atlas_rag.catalog import DocumentCatalogStore, DocumentStatus
 from atlas_rag.config import Settings
 from atlas_rag.mcp import build_server, tools
 from atlas_rag.mcp.context import TenantContext
+from atlas_rag.mcp.resources import build_resource_uri
 from atlas_rag.mcp.server import CITATION_RULE
+from atlas_rag.providers import clear_provider_cache, register_embedder
 from atlas_rag.storage import QdrantStore
 from atlas_rag.storage.tenant_scoped_store import build_tenant_store
 
@@ -32,13 +35,18 @@ if TYPE_CHECKING:
 ROWS = 1205
 SHEET = "prices.xlsx"
 DRAWING = "wiring.pdf"
+OTHER_IMAGE_KEY = "tenants/other/pages/wiring/page_001.png"
 IMAGE_KEY = "tenants/acme/pages/wiring/page_002.png"
 
 
 class _Storage:
-    """Serves one page image and nothing else."""
+    """Serves one page image and nothing else, and records what it was asked."""
+
+    def __init__(self) -> None:
+        self.asked: list[str] = []
 
     def read_bytes(self, key: str) -> bytes:
+        self.asked.append(key)
         if key != IMAGE_KEY:
             raise FileNotFoundError(key)
         buffer = io.BytesIO()
@@ -105,8 +113,22 @@ async def context(catalog_session_factory: async_sessionmaker) -> TenantContext:
         ]
     )
     # Another tenant's extract of the same document name: it must never be read.
-    build_tenant_store(shared, "other").upsert_chunks([_point(SHEET, "prices", 0, "not yours")])
-    return TenantContext(tenant_id="acme", store=store, catalog=catalog, storage=_Storage())  # type: ignore[arg-type]
+    # Nor is its image of a page of the same document name, a page of which
+    # this tenant holds no image.
+    build_tenant_store(shared, "other").upsert_chunks(
+        [
+            _point(SHEET, "prices", 0, "not yours"),
+            _point(
+                DRAWING,
+                "wiring",
+                0,
+                "",
+                chunk_type="image_page",
+                image_key=OTHER_IMAGE_KEY,
+            ),
+        ]
+    )
+    return TenantContext(tenant_id="acme", store=store, catalog=catalog, storage=_Storage())
 
 
 def _client(context: TenantContext, **overrides: Any) -> Client:
@@ -158,7 +180,10 @@ async def test_a_long_document_is_read_in_order_page_after_page(context: TenantC
             structured = result.structured_content
             assert structured is not None
             assert structured["total"] == ROWS
-            seen.extend(text.split("\n", 1)[1] for text in _texts(result)[2:])
+            blocks = _texts(result)[2:]
+            # Every extract comes under the citation of its own page.
+            assert {block.split("\n", 1)[0] for block in blocks} == {f"[{SHEET}, page 1]"}
+            seen.extend(block.split("\n", 1)[1] for block in blocks)
             offset = structured["next_offset"]
             calls += 1
 
@@ -264,7 +289,7 @@ async def test_the_overview_counts_the_tenant_s_corpus(context: TenantContext) -
 async def test_an_empty_corpus_says_so(catalog_session_factory: async_sessionmaker) -> None:
     empty = TenantContext(
         tenant_id="nobody",
-        store=object(),  # type: ignore[arg-type]
+        store=object(),
         catalog=DocumentCatalogStore(catalog_session_factory, "nobody"),
     )
     async with _client(empty) as client:
@@ -339,7 +364,7 @@ async def test_a_prompt_expands_with_its_arguments(context: TenantContext) -> No
         result = await client.get_prompt(
             "compute_over_spreadsheet", {"doc_slug": "prices", "question": "total of Amount"}
         )
-    text = result.messages[0].content.text  # type: ignore[union-attr]
+    text = result.messages[0].content.text
     assert "'prices': total of Amount" in text
     assert "until no offset is given" in text
     assert "House rules" not in text
@@ -363,7 +388,7 @@ async def test_house_rules_are_read_from_the_environment(
 
     async with Client(server, raise_exceptions=True) as client:
         prompt = await client.get_prompt("answer_with_citations", {"question": "torque?"})
-    assert prompt.messages[0].content.text.endswith("- Torques are in N·m.")  # type: ignore[union-attr]
+    assert prompt.messages[0].content.text.endswith("- Torques are in N·m.")
 
 
 async def test_without_a_rules_file_the_instructions_are_the_citation_rule(
@@ -373,3 +398,95 @@ async def test_without_a_rules_file_the_instructions_are_the_citation_rule(
     server = build_server(resolve_tenant=lambda: context, settings=settings, sparse_encoder=None)
     assert server.instructions is not None
     assert "House rules" not in server.instructions
+
+
+# ── Tenants and citations, against a real store ──────────────────────
+
+
+async def test_a_page_image_is_never_read_from_another_tenant_s_extract(
+    context: TenantContext,
+) -> None:
+    """Another tenant holds an image of page 1 of a document of the same name."""
+    async with _client(context) as client:
+        mine = await client.call_tool("fetch_page_image", {"doc_slug": "wiring", "page": 2})
+        theirs = await client.call_tool("fetch_page_image", {"doc_slug": "wiring", "page": 1})
+    assert not mine.is_error
+    assert theirs.is_error
+    assert context.storage is not None
+    assert context.storage.asked == [IMAGE_KEY]
+
+
+class _QueryEmbedder:
+    """Every query is the vector the other tenant's extract was indexed under."""
+
+    identity = "query/2"
+    dimensions = 2
+    multimodal = False
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [[1.0, 0.0] for _ in texts]
+
+    embed_queries = embed_documents
+
+
+async def test_search_corpus_serves_only_the_tenant_s_extracts_under_their_citation(
+    catalog_session_factory: async_sessionmaker,
+) -> None:
+    shared = QdrantStore(QdrantClient(":memory:"), "test", vector_size=2, with_sparse=False)
+    shared.ensure_collection()
+    store = build_tenant_store(shared, "acme")
+    store.upsert_chunks(
+        [("ours", [0.6, 0.8], None, _point("pump.pdf", "pump", 0, "Torque 24 Nm")[3])]
+    )
+    # The closest extract to any query, in another tenant.
+    build_tenant_store(shared, "other").upsert_chunks(
+        [("theirs", [1.0, 0.0], None, _point("secret.pdf", "secret", 0, "not yours")[3])]
+    )
+    context = TenantContext(
+        tenant_id="acme",
+        store=store,
+        catalog=DocumentCatalogStore(catalog_session_factory, "acme"),
+        storage=None,
+    )
+    register_embedder("query", lambda _settings: _QueryEmbedder())
+    clear_provider_cache()
+    async with _client(context, embedding_provider="query") as client:
+        result = await client.call_tool("search_corpus", {"query": "torque"})
+    assert not result.is_error
+    texts = _texts(result)
+    assert texts[-1] == "[pump.pdf, page 1]\nTorque 24 Nm"
+    assert "not yours" not in "\n".join(texts)
+
+
+async def test_list_documents_lists_the_tenant_s_catalogue(context: TenantContext) -> None:
+    async with _client(context) as client:
+        everything = await client.call_tool("list_documents", {})
+        german = await client.call_tool("list_documents", {"language": "de"})
+        named = await client.call_tool("list_documents", {"query": "prices"})
+        nothing = await client.call_tool("list_documents", {"query": "theirs"})
+
+    def slugs(result: types.CallToolResult) -> list[str]:
+        assert result.structured_content is not None
+        return sorted(item["doc_slug"] for item in result.structured_content["items"])
+
+    assert slugs(everything) == ["prices", "wiring"]
+    assert "- prices: prices (prices.xlsx)" in _texts(everything)[-1]
+    assert slugs(german) == ["wiring"]
+    assert slugs(named) == ["prices"]
+    assert _texts(nothing)[-1] == "No document matches."
+
+
+async def test_a_resource_is_the_text_of_a_page_under_its_citation(context: TenantContext) -> None:
+    async with _client(context) as client:
+        read = await client.read_resource(build_resource_uri("wiring", 1))
+        # Reading a resource serves its citation, so an answer may quote it.
+        verdict = await client.call_tool(
+            "verify_answer", {"text": f"See the terminal list [{DRAWING}, page 1]."}
+        )
+        with pytest.raises(MCPError, match="No document 'nope'"):
+            await client.read_resource(build_resource_uri("nope", None))
+    (content,) = read.contents
+    assert isinstance(content, types.TextResourceContents)
+    assert f"[{DRAWING}, page 1]\nTerminal list" in content.text
+    assert verdict.structured_content is not None
+    assert [c["status"] for c in verdict.structured_content["citations"]] == ["verified"]

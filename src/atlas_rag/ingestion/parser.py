@@ -29,7 +29,7 @@ from atlas_rag.ingestion.spreadsheet import (
 )
 from atlas_rag.ingestion.zones import RelativeZone, table_zones
 from atlas_rag.utils.logging import get_logger
-from atlas_rag.utils.text import normalize_text
+from atlas_rag.utils.text import decode_text, normalize_text
 
 logger = get_logger(__name__)
 
@@ -58,7 +58,6 @@ class ParsedPage(BaseModel):
         return normalize_text(value)
 
     image_path: Path | None = None
-    ocr_confidence: float | None = None
     has_tables: bool = False
     has_images: bool = False
     image_count: int = 0  # Number of distinct picture elements on this page.
@@ -124,6 +123,19 @@ class ParsedDocument(BaseModel):
     metadata: ParsedMetadata
 
 
+def export_markdown(document: Any, *, page_no: int | None = None) -> str:
+    """The Markdown of a Docling document, or of one of its pages, as written.
+
+    Docling escapes ``_``, ``<`` and ``&`` by default, for a Markdown renderer.
+    The text is indexed and served as it is, so a reference must keep its own
+    characters: ``REF_123_B``, not ``REF\\_123\\_B``.
+    """
+    options: dict[str, Any] = {"escape_html": False, "escape_underscores": False}
+    if page_no is not None:
+        options["page_no"] = page_no
+    return str(document.export_to_markdown(**options))
+
+
 # Docling languages used for OCR. EasyOCR (Docling default) accepts ISO 639-1.
 _OCR_LANGS = ["fr", "de", "en"]
 
@@ -184,7 +196,7 @@ def page_geometry(path: Path) -> dict[int, tuple[int, int, RelativeZone | None]]
     try:
         import pypdfium2 as pdfium
         import pypdfium2.raw as pdfium_raw
-    except Exception:  # pragma: no cover - dependency missing
+    except Exception:  # dependency missing
         return {}
 
     counts: dict[int, tuple[int, int, RelativeZone | None]] = {}
@@ -201,7 +213,7 @@ def page_geometry(path: Path) -> dict[int, tuple[int, int, RelativeZone | None]]
                     break
             zones = table_zones(page)
             counts[index + 1] = (path_count, total, zones[0] if zones else None)
-    except Exception:  # pragma: no cover - PDF unreadable by pdfium
+    except Exception:  # PDF unreadable by pdfium
         return counts
     return counts
 
@@ -234,7 +246,7 @@ def detect_language(text: str) -> str | None:
             Language.GERMAN: "de",
             Language.ENGLISH: "en",
         }.get(detected)
-    except Exception as exc:  # pragma: no cover - defensive
+    except Exception as exc:  # defensive
         logger.warning("language_detection_failed", error=str(exc))
         return None
 
@@ -307,14 +319,14 @@ def _extract_pages(
                 try:
                     image_out_dir.mkdir(parents=True, exist_ok=True)
                     pil_image.save(image_path)
-                except Exception as exc:  # pragma: no cover
+                except Exception as exc:
                     warnings.append(f"page {page_no}: image save failed ({exc})")
                     image_path = None
 
         # Best-effort text extraction per page.
         text = ""
         try:
-            text = document.export_to_markdown(page_no=page_no)
+            text = export_markdown(document, page_no=page_no)
         except Exception:
             text = ""
 
@@ -338,7 +350,6 @@ def _extract_pages(
                 page_number=page_no,
                 text=text,
                 image_path=image_path,
-                ocr_confidence=None,  # Docling exposes no per-page confidence.
                 has_tables=page_no in table_pages,
                 has_images=n_pics > 0,
                 image_count=n_pics,
@@ -348,12 +359,6 @@ def _extract_pages(
                 largest_image_area_ratio=round(largest_ratio, 4),
                 total_image_area_ratio=round(total_ratio, 4),
             )
-        )
-
-    if pages and all(p.ocr_confidence is None for p in pages):
-        warnings.append(
-            "ocr_confidence_unavailable: Docling does not surface per-page OCR confidence "
-            "in this version; treat OCR quality as a manual-inspection signal for now"
         )
 
     return pages
@@ -367,22 +372,13 @@ PdfEngine = Callable[[Path, Path | None], ParsedDocument]
 
 DEFAULT_PDF_ENGINE = "docling"
 
-_PDF_ENGINES: dict[str, PdfEngine] = {}
-
-
-def register_pdf_engine(name: str, engine: PdfEngine) -> None:
-    """Make ``engine`` selectable as ``parse_pdf(..., engine=name)``."""
-    _PDF_ENGINES[name] = engine
-
 
 def pdf_engine_names() -> list[str]:
-    """Every selectable engine, built-in ones included."""
-    return sorted({DEFAULT_PDF_ENGINE, "mineru", *_PDF_ENGINES})
+    """The engines ``PDF_ENGINE`` accepts."""
+    return [DEFAULT_PDF_ENGINE, "mineru"]
 
 
 def _resolve_pdf_engine(name: str) -> PdfEngine:
-    if name in _PDF_ENGINES:
-        return _PDF_ENGINES[name]
     if name == DEFAULT_PDF_ENGINE:
         return _parse_pdf_docling
     if name == "mineru":
@@ -399,7 +395,6 @@ def parse_pdf(
     image_out_dir: Path | None = None,
     *,
     engine: str = DEFAULT_PDF_ENGINE,
-    check_text_layer: bool = True,
 ) -> ParsedDocument:
     """Parse a single PDF with the chosen engine.
 
@@ -407,12 +402,11 @@ def parse_pdf(
         path: Absolute path to the PDF file.
         image_out_dir: If provided, rasterized page images are written here as
             `page_NNN.png`.
-        engine: ``"docling"`` (default), ``"mineru"``, or a name passed to
-            :func:`register_pdf_engine`.
-        check_text_layer: Re-read by OCR the pages whose text layer looks
-            corrupted, and replace their text when OCR disagrees with it
-            (:mod:`atlas_rag.ingestion.text_layer`). Costs one OCR pass per
-            screened page. ``False`` trusts the text layer.
+        engine: ``"docling"`` (default) or ``"mineru"``.
+
+    The pages whose text layer looks corrupted are then re-read by OCR, and
+    their text replaced when OCR disagrees with it
+    (:mod:`atlas_rag.ingestion.text_layer`).
 
     Raises:
         ParserError: Missing file, unknown engine, or a failed conversion.
@@ -420,11 +414,10 @@ def parse_pdf(
     if not path.exists():
         raise ParserError(f"File not found: {path}")
     parsed = _resolve_pdf_engine(engine)(path, image_out_dir)
-    if check_text_layer:
-        # Imported here: the module imports this one.
-        from atlas_rag.ingestion.text_layer import verify_text_layer
+    # Imported here: the module imports this one.
+    from atlas_rag.ingestion.text_layer import verify_text_layer
 
-        verify_text_layer(path, parsed)
+    verify_text_layer(path, parsed)
     return parsed
 
 
@@ -495,7 +488,7 @@ def _parse_pdf_docling(path: Path, image_out_dir: Path | None = None) -> ParsedD
 
     warnings: list[str] = []
     try:
-        markdown = document.export_to_markdown()
+        markdown = export_markdown(document)
     except Exception as exc:
         warnings.append(f"markdown_export_failed: {exc}")
         markdown = ""
@@ -567,7 +560,7 @@ def parse_text_document(path: Path) -> ParsedDocument:
     log = logger.bind(file=path.name)
     log.info("text_parse_start")
     started = time.perf_counter()
-    text = path.read_text(encoding="utf-8", errors="replace")
+    text = decode_text(path.read_bytes())
     duration = time.perf_counter() - started
 
     metadata = ParsedMetadata(
@@ -615,11 +608,7 @@ def parse_html_document(path: Path) -> ParsedDocument:
     """Parse an HTML page, folded panels included (see :func:`unfold_html`)."""
     if not path.exists():
         raise ParserError(f"File not found: {path}")
-    raw = path.read_bytes()
-    try:
-        text = raw.decode("utf-8")
-    except UnicodeDecodeError:
-        text = raw.decode("cp1252", errors="replace")
+    text = decode_text(path.read_bytes())
     unfolded = unfold_html(text)
     if unfolded == text:
         return parse_office_document(path)
@@ -657,7 +646,7 @@ def parse_office_document(path: Path) -> ParsedDocument:
         from docling.document_converter import DocumentConverter
 
         document = DocumentConverter().convert(str(path)).document
-        markdown = document.export_to_markdown()
+        markdown = export_markdown(document)
     except Exception as exc:
         raise ParserError(f"Docling failed on {path.name}: {exc}") from exc
     duration = time.perf_counter() - started
@@ -716,7 +705,7 @@ def _slides_as_pages(document: Any, path: Path) -> list[ParsedPage]:
     notes = _speaker_notes(path)
     pages: list[ParsedPage] = []
     for number in sorted(getattr(document, "pages", None) or {}):
-        text = document.export_to_markdown(page_no=number)
+        text = export_markdown(document, page_no=number)
         if notes.get(number):
             text = f"{text}\n\nSpeaker notes: {notes[number]}".strip()
         has_table = any(line.lstrip().startswith("|") for line in text.splitlines())
@@ -966,9 +955,6 @@ def parse_document(
     image_out_dir: Path | None = None,
     *,
     pdf_engine: str = DEFAULT_PDF_ENGINE,
-    check_text_layer: bool = True,
-    spreadsheet_by_rows: bool = True,
-    spreadsheet_max_rows: int = DEFAULT_MAX_ROWS,
 ) -> ParsedDocument:
     """Parse any supported document, dispatching on the file extension.
 
@@ -979,17 +965,14 @@ def parse_document(
     :func:`parse_office_document`, ``.eml`` through :func:`parse_email` and
     text-like files through :func:`parse_text_document`.
 
-    With ``spreadsheet_by_rows=False`` a workbook is read by Docling as one
-    page and a CSV as plain text.
-
     Raises:
         ParserError: For an unsupported extension or a parse failure.
     """
     suffix = path.suffix.lower()
     if suffix == ".pdf":
-        return parse_pdf(path, image_out_dir, engine=pdf_engine, check_text_layer=check_text_layer)
-    if spreadsheet_by_rows and suffix in _SPREADSHEET_SUFFIXES:
-        return parse_spreadsheet(path, max_rows=spreadsheet_max_rows)
+        return parse_pdf(path, image_out_dir, engine=pdf_engine)
+    if suffix in _SPREADSHEET_SUFFIXES:
+        return parse_spreadsheet(path)
     if suffix in _IMAGE_SUFFIXES:
         return parse_image_document(path, image_out_dir)
     if suffix == _DOC_SUFFIX:

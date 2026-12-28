@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from openpyxl import Workbook
 
 from atlas_rag.ingestion.chunker import DocumentMeta, chunk_document, embedding_text
-from atlas_rag.ingestion.parser import parse_document
+from atlas_rag.ingestion.parser import parse_document, parse_spreadsheet
 from atlas_rag.ingestion.spreadsheet import (
     column_letter,
     format_cell,
@@ -77,6 +77,10 @@ def test_empty_sheet_is_skipped_but_positions_are_kept(tmp_path: Path) -> None:
 def test_cells_read_the_way_a_person_reads_them() -> None:
     assert format_cell(0.1 + 0.2) == "0.3"
     assert format_cell(18.0) == "18"
+    # An amount keeps its cents and is never written with an exponent.
+    assert format_cell(123456789.12) == "123456789.12"
+    assert format_cell(12345678901.5) == "12345678901.5"
+    assert format_cell(0.00001) == "0.00001"
     assert format_cell(datetime(2026, 11, 3)) == "2026-11-03"
     assert format_cell(datetime(2026, 11, 3, 14, 5)) == "2026-11-03 14:05"
     assert format_cell("  deux\nlignes ") == "deux lignes"
@@ -127,26 +131,13 @@ def test_every_row_is_findable_by_its_file_name(tmp_path: Path) -> None:
     """The indexed text of a row names its document, not only its values."""
     parsed = parse_document(_workbook(tmp_path))
     chunks = chunk_document(parsed, doc_meta=_meta("inventaire.xlsx"), ingestion_id="t")
+    assert chunks
     for chunk in chunks:
         assert "inventaire.xlsx" in embedding_text(chunk)
 
 
-def test_rows_can_be_grouped(tmp_path: Path) -> None:
-    parsed = parse_document(_workbook(tmp_path))
-    chunks = chunk_document(
-        parsed,
-        doc_meta=_meta("inventaire.xlsx"),
-        ingestion_id="t",
-        spreadsheet_rows_per_chunk=2,
-    )
-    stock = [c for c in chunks if c.metadata.page_number == 1 and c.metadata.row_start]
-    assert [(c.metadata.row_start, c.metadata.row_end) for c in stock] == [(4, 5), (6, 6)]
-    assert stock[0].text.splitlines()[0] == 'Sheet "Stock", rows 4 to 5'
-    assert "Row 5\n" in stock[0].text
-
-
 def test_truncation_is_announced_not_silent(tmp_path: Path) -> None:
-    parsed = parse_document(_workbook(tmp_path), spreadsheet_max_rows=2)
+    parsed = parse_spreadsheet(_workbook(tmp_path), max_rows=2)
     assert any("first 2 of 3 rows" in w for w in parsed.metadata.parser_warnings)
     assert "only the first 2 rows of 3" in parsed.pages[0].text
     chunks = chunk_document(parsed, doc_meta=_meta("inventaire.xlsx"), ingestion_id="t")
@@ -178,7 +169,63 @@ def test_duplicate_and_blank_column_names_stay_distinct(tmp_path: Path) -> None:
     assert sheet.header == ["Prix", "Prix (2)", "Column C", "Note"]
 
 
-def test_workbook_can_be_parsed_as_one_table_page(tmp_path: Path) -> None:
-    parsed = parse_document(_workbook(tmp_path), spreadsheet_by_rows=False)
-    assert len(parsed.pages) == 1
-    assert parsed.pages[0].sheet is None
+# --- Header detection and delimited files ---
+
+
+def test_a_title_above_a_two_column_table_is_not_the_header(tmp_path: Path) -> None:
+    """Merged or not: one cell, or one value repeated, is a title."""
+    book = Workbook()
+    sheet = book.active
+    sheet.append(["Price list"])
+    sheet.merge_cells("A1:B1")
+    sheet.append(["Part", "Price"])
+    sheet.append(["Seal", 12.5])
+    path = tmp_path / "prices.xlsx"
+    book.save(path)
+
+    (data,) = read_workbook(path)
+    assert data.header == ["Part", "Price"]
+    assert data.preamble == ["Price list"]
+    assert [row.values for row in data.rows] == [["Seal", "12.5"]]
+
+    path = tmp_path / "prices.csv"
+    path.write_text("Price list\nPart,Price\nSeal,12.5\n", encoding="utf-8")
+    (data,) = read_delimited(path)
+    assert data.header == ["Part", "Price"]
+
+
+def test_years_are_column_names(tmp_path: Path) -> None:
+    book = Workbook()
+    sheet = book.active
+    sheet.append(["Part", 2023, 2024])
+    sheet.append(["Seal", 120, 135])
+    path = tmp_path / "volumes.xlsx"
+    book.save(path)
+
+    (data,) = read_workbook(path)
+    assert data.header == ["Part", "2023", "2024"]
+    assert [row.values for row in data.rows] == [["Seal", "120", "135"]]
+
+
+def test_a_row_of_figures_is_still_not_a_header(tmp_path: Path) -> None:
+    path = tmp_path / "figures.csv"
+    path.write_text("Seal,120,135\nRing,80,95\n", encoding="utf-8")
+    (data,) = read_delimited(path)
+    assert data.header_row is None
+    assert len(data.rows) == 2
+
+
+def test_a_title_line_does_not_hide_the_delimiter(tmp_path: Path) -> None:
+    path = tmp_path / "export.csv"
+    path.write_text("Export du stock\nPart;Price\nSeal;12,5\nRing;8,0\n", encoding="utf-8")
+    (data,) = read_delimited(path)
+    assert data.header == ["Part", "Price"]
+    assert data.rows[0].values == ["Seal", "12,5"]
+
+
+def test_a_utf16_export_is_read(tmp_path: Path) -> None:
+    """What a spreadsheet writes as "Unicode text"."""
+    path = tmp_path / "export.csv"
+    path.write_bytes("Pièce;Prix\nJoint;12,5\n".encode("utf-16"))
+    (data,) = read_delimited(path)
+    assert data.header == ["Pièce", "Prix"]

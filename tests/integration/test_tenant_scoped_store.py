@@ -42,7 +42,7 @@ def test_cannot_construct_without_a_tenant_id(
 ) -> None:
     """A missing or blank tenant is refused: there is no default."""
     with pytest.raises(ValueError):
-        TenantScopedStore(raw_store, bad_tenant)  # type: ignore[arg-type]
+        TenantScopedStore(raw_store, bad_tenant)
 
 
 def test_build_tenant_store_rejects_unimplemented_isolation_modes(raw_store: QdrantStore) -> None:

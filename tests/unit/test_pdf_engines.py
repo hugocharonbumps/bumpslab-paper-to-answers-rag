@@ -18,8 +18,6 @@ from atlas_rag.ingestion.parser import (
     ParserError,
     parse_document,
     parse_pdf,
-    pdf_engine_names,
-    register_pdf_engine,
 )
 
 _PDF = Path(__file__).parent.parent / "fixtures/workshop-order.pdf"
@@ -145,6 +143,17 @@ def test_a_failing_mineru_is_a_parser_error_with_its_message(tmp_path: Path) -> 
         parse_pdf_mineru(_PDF, executable=str(script))
 
 
+def test_a_mineru_that_never_ends_is_stopped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    script = tmp_path / "mineru-kit"
+    script.write_text("#!/bin/sh\nsleep 30\n")
+    script.chmod(script.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setattr(mineru_engine, "_TIMEOUT_S", 0.2)
+    with pytest.raises(ParserError, match="stopped after"):
+        parse_pdf_mineru(_PDF, executable=str(script))
+
+
 def test_output_without_structured_content_is_refused(tmp_path: Path) -> None:
     script = tmp_path / "mineru-kit"
     script.write_text(
@@ -162,26 +171,6 @@ def test_unknown_engine_lists_the_available_ones() -> None:
         parse_pdf(_PDF, engine="tesseract")
 
 
-def test_a_third_party_engine_can_be_registered(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(parser, "_PDF_ENGINES", {})
-    seen: list[Path] = []
-
-    def engine(path: Path, image_out_dir: Path | None) -> ParsedDocument:
-        assert image_out_dir is None
-        seen.append(path)
-        return ParsedDocument(
-            source_path=path,
-            markdown="x",
-            pages=[ParsedPage(page_number=1, text="x")],
-            metadata=ParsedMetadata(total_pages=1),
-        )
-
-    register_pdf_engine("custom", engine)
-    assert "custom" in pdf_engine_names()
-    assert parse_document(_PDF, pdf_engine="custom").markdown == "x"
-    assert seen == [_PDF]
-
-
 def test_default_engine_is_docling(monkeypatch: pytest.MonkeyPatch) -> None:
     called: list[Path] = []
 
@@ -190,7 +179,8 @@ def test_default_engine_is_docling(monkeypatch: pytest.MonkeyPatch) -> None:
         called.append(path)
 
     monkeypatch.setattr(parser, "_parse_pdf_docling", docling)
-    parse_pdf(_PDF, check_text_layer=False)
+    monkeypatch.setattr(text_layer, "verify_text_layer", lambda _path, _parsed: [])
+    parse_pdf(_PDF)
     assert called == [_PDF]
 
 
@@ -200,9 +190,7 @@ def test_the_isolated_child_receives_the_engine(
     monkeypatch.setenv(mineru_engine.ENV_EXECUTABLE, str(_fake_mineru(tmp_path)))
     source = tmp_path / "doc.pdf"
     source.write_bytes(_PDF.read_bytes())
-    parsed = isolated_parse.parse_document_isolated(
-        source, pdf_engine="mineru", check_text_layer=False
-    )
+    parsed = isolated_parse.parse_document_isolated(source, pdf_engine="mineru")
     assert parsed.pages[0].text.startswith("## Commande atelier")
 
 
@@ -222,15 +210,13 @@ def test_zip_is_read_without_extracting(tmp_path: Path) -> None:
     assert zipfile.is_zipfile(script) is False
 
 
-def test_the_text_layer_check_is_on_by_default_and_can_be_switched_off(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_the_text_layer_is_checked_on_every_pdf(monkeypatch: pytest.MonkeyPatch) -> None:
     checked: list[Path] = []
     monkeypatch.setattr(
         text_layer, "verify_text_layer", lambda path, _parsed: checked.append(path) or []
     )
 
-    def engine(path: Path, image_out_dir: Path | None) -> ParsedDocument:
+    def engine(path: Path, image_out_dir: Path | None = None) -> ParsedDocument:
         assert image_out_dir is None
         return ParsedDocument(
             source_path=path,
@@ -239,32 +225,6 @@ def test_the_text_layer_check_is_on_by_default_and_can_be_switched_off(
             metadata=ParsedMetadata(total_pages=1),
         )
 
-    monkeypatch.setattr(parser, "_PDF_ENGINES", {"custom": engine})
-    parse_document(_PDF, pdf_engine="custom")
+    monkeypatch.setattr(parser, "_parse_pdf_docling", engine)
+    parse_document(_PDF)
     assert checked == [_PDF]
-    parse_document(_PDF, pdf_engine="custom", check_text_layer=False)
-    assert checked == [_PDF]
-
-
-def test_the_isolated_child_is_told_to_skip_the_check(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    seen: list[list[str]] = []
-
-    class Done:
-        returncode = 1
-        stderr = "stop"
-        stdout = ""
-
-    def spy(argv: list[str], **_kwargs: object) -> Done:
-        seen.append(argv)
-        return Done()
-
-    monkeypatch.setattr(isolated_parse.subprocess, "run", spy)
-    source = tmp_path / "doc.pdf"
-    source.write_bytes(b"x")
-    for check in (True, False):
-        with pytest.raises(ParserError):
-            isolated_parse.parse_document_isolated(source, check_text_layer=check)
-    assert "--no-text-layer-check" not in seen[0]
-    assert seen[1][-1] == "--no-text-layer-check"

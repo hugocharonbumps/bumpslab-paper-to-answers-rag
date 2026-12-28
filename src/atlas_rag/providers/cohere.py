@@ -8,9 +8,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
-from atlas_rag.providers.base import ProviderError, register_embedder, register_reranker
+from atlas_rag.providers.base import (
+    ProviderError,
+    is_transient,
+    register_embedder,
+    register_reranker,
+)
 
 if TYPE_CHECKING:
     from atlas_rag.config import Settings
@@ -18,7 +23,7 @@ if TYPE_CHECKING:
 _retry = retry(
     stop=stop_after_attempt(4),
     wait=wait_exponential(multiplier=1.5, min=1, max=20),
-    retry=retry_if_exception_type(Exception),
+    retry=retry_if_exception(is_transient),
     reraise=True,
 )
 

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from atlas_rag.catalog.identity import (
     DOCUMENT_NAMESPACE,
-    chunk_id,
     document_id,
     normalise_key,
     path_to_slug,
@@ -31,7 +30,6 @@ __all__ = [
     "DocumentStatus",
     "PaginatedDocuments",
     "build_search_blob",
-    "chunk_id",
     "document_id",
     "documents_table",
     "escape_like",

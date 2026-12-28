@@ -14,6 +14,8 @@ The same normalisation must apply to the indexed text and to the query.
 
 from __future__ import annotations
 
+import codecs
+
 # Written as escapes: an invisible character in a source file is easily lost
 # when the line is copied.
 _SUBSTITUTIONS = {
@@ -34,6 +36,16 @@ def normalize_text(value: str) -> str:
     return value.translate(_TABLE)
 
 
-def has_confusable_character(value: str) -> bool:
-    """Whether ``value`` still holds a character :func:`normalize_text` replaces."""
-    return any(ch in _SUBSTITUTIONS for ch in value)
+def decode_text(raw: bytes) -> str:
+    """Decode a text file: by its byte-order mark, else UTF-8, else Windows-1252.
+
+    Never a statistical guess: it would make the reading of a file depend on
+    its content, and a wrongly decoded header is a wrong column name, not an
+    error. The mark itself is not part of the text returned.
+    """
+    if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return raw.decode("utf-16", errors="replace")
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return raw.decode("cp1252", errors="replace")

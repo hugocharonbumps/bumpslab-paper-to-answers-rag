@@ -15,18 +15,6 @@ def _zone(left: float, top: float, right: float, bottom: float) -> RelativeZone:
     return RelativeZone(left=left, top=top, right=right, bottom=bottom, text_count=1, rule_count=1)
 
 
-def test_crop_takes_the_right_portion() -> None:
-    image = Image.new("RGB", (1000, 1000))
-    crop = _zone(0.5, 0.25, 1.0, 0.75).crop(image)
-    assert crop.size == (500, 500)
-
-
-def test_out_of_range_bounds_are_clamped() -> None:
-    image = Image.new("RGB", (100, 100))
-    crop = _zone(-0.5, -0.2, 1.8, 1.4).crop(image)
-    assert crop.size == (100, 100)
-
-
 @pytest.mark.parametrize(
     ("a", "b", "expected"),
     [
@@ -38,22 +26,6 @@ def test_out_of_range_bounds_are_clamped() -> None:
 )
 def test_overlap(a: tuple[int, ...], b: tuple[int, ...], expected: bool) -> None:
     assert _overlap(a, b) is expected
-
-
-def test_zone_origin_is_the_top_of_the_image() -> None:
-    """A zone near the top of the page must crop the top of the image.
-
-    A flipped axis would give a crop of the right size at the wrong place.
-    """
-    image = Image.new("RGB", (100, 100), "white")
-    for y in range(50):
-        for x in range(100):
-            image.putpixel((x, y), (0, 0, 0))  # top half in black
-
-    top = _zone(0, 0, 1, 0.4).crop(image)
-    bottom = _zone(0, 0.6, 1, 1).crop(image)
-    assert top.getpixel((50, 10)) == (0, 0, 0), "the top zone must be the black half"
-    assert bottom.getpixel((50, 10)) == (255, 255, 255), "the bottom zone must be the white half"
 
 
 def test_tiny_zone_falls_back_to_the_whole_image() -> None:
@@ -83,11 +55,16 @@ class _Object:
 class _Page:
     """A 600 x 800 pt page holding the given objects."""
 
-    def __init__(self, objects: list[_Object]) -> None:
+    def __init__(self, objects: list[_Object], rotation: int = 0) -> None:
         self._objects = objects
+        self._rotation = rotation
 
     def get_size(self) -> tuple[float, float]:
-        return 600.0, 800.0
+        """The size as displayed: a quarter turn swaps width and height."""
+        return (800.0, 600.0) if self._rotation in (90, 270) else (600.0, 800.0)
+
+    def get_rotation(self) -> int:
+        return self._rotation
 
     def get_objects(self, max_depth: int = 4) -> list[_Object]:
         assert max_depth
@@ -120,6 +97,32 @@ def test_a_ruled_table_near_the_top_gives_a_zone_near_the_top() -> None:
     assert 0.15 < zone.left < 0.17 and 0.83 < zone.right < 0.85
     assert zone.text_count == zones._MIN_TEXTS + 1
     assert zone.rule_count == zones._MIN_RULES + 1
+
+
+def test_a_table_drawn_sideways_is_found_where_the_page_shows_it() -> None:
+    """A landscape drawing is a portrait page with a rotation.
+
+    Its rules are vertical as drawn and horizontal as shown: the zone is
+    measured on the page as shown, which is what its image is.
+    """
+    import pypdfium2.raw as pdfium_raw
+
+    from atlas_rag.ingestion import zones
+
+    # Thin vertical strokes at the top of the page as drawn, text between
+    # them. A quarter turn clockwise shows them as rules on the right side.
+    rules = [
+        _Object(pdfium_raw.FPDF_PAGEOBJ_PATH, (100.0 + 20 * i, 500.0, 100.5 + 20 * i, 750.0))
+        for i in range(zones._MIN_RULES + 1)
+    ]
+    texts = [
+        _Object(pdfium_raw.FPDF_PAGEOBJ_TEXT, (110.0, 510.0 + 20 * i, 118.0, 525.0 + 20 * i))
+        for i in range(zones._MIN_TEXTS + 1)
+    ]
+    (zone,) = zones.table_zones(_Page([*rules, *texts], rotation=90))
+    # Drawn heights 500 to 750 become widths 500 to 750 of an 800 pt image.
+    assert 0.6 < zone.left < 0.63 and 0.94 < zone.right < 0.95
+    assert zone.text_count == zones._MIN_TEXTS + 1
 
 
 def test_too_few_rules_or_texts_give_no_zone() -> None:

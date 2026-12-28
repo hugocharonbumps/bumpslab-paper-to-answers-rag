@@ -103,6 +103,18 @@ def test_html_blocks_and_cells_do_not_merge() -> None:
     assert html_to_text("<div>a</div>b") == "a\nb", "text after a closed block starts a line"
 
 
+def test_a_head_that_is_never_closed_does_not_hide_the_body() -> None:
+    html = "<html><head><meta charset=utf-8><body><p>Délai : 6 semaines</p></body></html>"
+    assert html_to_text(html) == "Délai : 6 semaines"
+
+
+def test_an_empty_text_part_gives_way_to_the_html_part(tmp_path: Path) -> None:
+    message = _message(Subject="Offre", From="a@example.com")
+    message.set_content("\n")
+    message.add_alternative("<p>Délai : 6 semaines</p>", subtype="html")
+    assert read_eml(_write(tmp_path, message)).body == "Délai : 6 semaines"
+
+
 def test_a_latin1_body_keeps_its_accents(tmp_path: Path) -> None:
     raw = (
         b"From: a@b.example\r\nSubject: =?iso-8859-1?Q?D=E9lai?=\r\n"
@@ -168,6 +180,15 @@ def test_html_keeps_headings_and_tables(tmp_path: Path) -> None:
 
 
 # --- Folded panels ---
+
+
+def test_a_reference_keeps_its_own_characters(tmp_path: Path) -> None:
+    """Underscores, ``<`` and ``&`` are indexed as written, not Markdown-escaped."""
+    path = tmp_path / "ref.html"
+    path.write_text("<html><body><p>REF_123_B R&amp;D &lt;5 mm</p></body></html>", encoding="utf-8")
+    text = parse_document(path).pages[0].text
+    assert "REF_123_B R&D <5 mm" in text
+    assert "\\_" not in text and "&amp;" not in text and "&lt;" not in text
 
 
 def test_unfold_html_drops_the_hidden_attribute_in_every_form() -> None:

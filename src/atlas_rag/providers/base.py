@@ -23,8 +23,15 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Protocol
 
+import httpx
+
 if TYPE_CHECKING:
     from atlas_rag.config import Settings
+
+
+#: HTTP statuses that may pass on a second try: timeout, conflict, rate limit.
+#: Server errors (5xx) are transient too.
+_TRANSIENT_STATUS = frozenset({408, 409, 429})
 
 
 class ProviderError(RuntimeError):
@@ -70,9 +77,6 @@ class Reranker(Protocol):
 EmbedderFactory = Callable[["Settings"], Embedder]
 RerankerFactory = Callable[["Settings"], Reranker]
 
-DEFAULT_EMBEDDING_PROVIDER = "cohere"
-DEFAULT_RERANK_PROVIDER = "cohere"
-
 _EMBEDDERS: dict[str, EmbedderFactory] = {}
 _RERANKERS: dict[str, tuple[RerankerFactory, bool]] = {}
 _embedder_cache: dict[tuple[object, ...], Embedder] = {}
@@ -95,18 +99,6 @@ def register_reranker(name: str, factory: RerankerFactory, *, calibrated: bool =
             scores. Left False, coverage is reported as ``UNKNOWN``.
     """
     _RERANKERS[name] = (factory, calibrated)
-
-
-def embedder_names() -> list[str]:
-    """The names ``EMBEDDING_PROVIDER`` accepts."""
-    _load_builtins()
-    return sorted(_EMBEDDERS)
-
-
-def reranker_names() -> list[str]:
-    """The names ``RERANK_PROVIDER`` accepts."""
-    _load_builtins()
-    return sorted(_RERANKERS)
 
 
 def _load_builtins() -> None:
@@ -174,3 +166,18 @@ def clear_provider_cache() -> None:
     """Forget the built providers (tests, or a settings change at runtime)."""
     _embedder_cache.clear()
     _reranker_cache.clear()
+
+
+def is_transient(exc: BaseException) -> bool:
+    """Whether a failed provider call is worth sending again.
+
+    A timeout, a dropped connection, a rate limit or a server error may pass.
+    A refused key or a refused request will be refused again: retrying it only
+    makes the caller wait.
+    """
+    response = getattr(exc, "response", None)
+    status = getattr(exc, "status_code", None) or getattr(response, "status_code", None)
+    if isinstance(status, int):
+        return status in _TRANSIENT_STATUS or status >= 500
+    network = (httpx.TransportError, OSError, TimeoutError)
+    return isinstance(exc, network) or isinstance(exc.__cause__, network)

@@ -34,13 +34,13 @@ from atlas_rag.ingestion.chunker import (
 _HEADER_BLOCK = (
     "| Artikelnummer | Produktname | 20°C R(1) | 90°C R(1) |\n"
     "|---|---|---|---|\n"
-    "| 990040421Fca | GKN 3x6/6 LNPE hf schwarz | 3.08 | 3.93 |\n"
-    "| 990055421Fca | GKN 3x10/10 LNPE hf schwarz | 1.83 | 2.33 |"
+    "| 700000101Tst | GKN 3x6/6 LNPE hf schwarz | 3.08 | 3.93 |\n"
+    "| 700000102Tst | GKN 3x10/10 LNPE hf schwarz | 1.83 | 2.33 |"
 )
 _CONTINUATION = (
-    "| 990086201Fca | GKN flex 1x150/50 LPEN hf schwarz | 0.129 | 0.169 |\n"
-    "| 990086101Fca | GKN 1x150/50 LPEN hf schwarz | 0.124 | 0.162 |\n"
-    "| 990087101Fca | GKN 1x185/61.6 LPE hf schwarz | 0.0991 | 0.131 |"
+    "| 700000103Tst | GKN flex 1x150/50 LPEN hf schwarz | 0.129 | 0.169 |\n"
+    "| 700000104Tst | GKN 1x150/50 LPEN hf schwarz | 0.124 | 0.162 |\n"
+    "| 700000105Tst | GKN 1x185/61.6 LPE hf schwarz | 0.0991 | 0.131 |"
 )
 
 
@@ -103,6 +103,7 @@ def test_row_label_and_column_name_end_up_in_the_same_extract() -> None:
     [
         ("different section", ["Autre"], 2, _CONTINUATION),
         ("earlier page", ["Leiterwiderstand"], 1, _CONTINUATION),
+        ("pages later", ["Leiterwiderstand"], 4, _CONTINUATION),
         ("different column count", ["Leiterwiderstand"], 2, "| a | b |\n| c | d |"),
     ],
 )
@@ -113,6 +114,13 @@ def test_no_inheritance_outside_the_guards(
     tracker.complete(_HEADER_BLOCK, ["Leiterwiderstand"], 1)
     result = tracker.complete(next_block, next_section, next_page)
     assert result == next_block, f"header inherited despite: {case}"
+
+
+def test_a_table_that_runs_over_three_pages_keeps_its_header() -> None:
+    tracker = TableHeaderTracker()
+    tracker.complete(_HEADER_BLOCK, ["Leiterwiderstand"], 1)
+    for page in (2, 3):
+        assert "90°C R(1)" in tracker.complete(_CONTINUATION, ["Leiterwiderstand"], page)
 
 
 def test_nothing_happens_without_a_remembered_header() -> None:
@@ -209,12 +217,12 @@ _PARSER_HEADER_BLOCK = (
     "| Artikelnummer   | Produktname   | Leiterwiderstand   | Leiterwiderstand   |\n"
     "|-----------------|---------------|--------------------|--------------------|\n"
     "| Artikelnummer   | Produktname   | 20°C R(1) Ω/km DC  | 90°C R(1) Ω/km AC  |\n"
-    "| 990040421Fca    | GKN 3x6/6     |   3.08             |   3.93             |"
+    "| 700000101Tst    | GKN 3x6/6     |   3.08             |   3.93             |"
 )
 _PARSER_CONTINUATION = (
-    "| 990078201Fca   | GKN flex 1x95/35 LPEN   |   0.206 |   0.267 |\n"
+    "| 700000106Tst   | GKN flex 1x95/35 LPEN   |   0.206 |   0.267 |\n"
     "|----------------|-------------------------|---------|---------|\n"
-    "| 990086101Fca   | GKN 1x150/50 LPEN       |   0.124 |   0.162 |"
+    "| 700000104Tst   | GKN 1x150/50 LPEN       |   0.124 |   0.162 |"
 )
 
 
@@ -240,7 +248,7 @@ def test_a_two_level_header_is_inherited_whole() -> None:
 @pytest.mark.parametrize(
     ("line", "expected"),
     [
-        ("| 990078201Fca | GKN flex 1x95/35 | 0.206 | 0.267 |", True),
+        ("| 700000106Tst | GKN flex 1x95/35 | 0.206 | 0.267 |", True),
         ("| Artikelnummer | Produktname | 20°C R(1) Ω/km DC |", False),
         ("| Flexibilité du conducteur | Classe 2 |", False),
         ("|---|---|", False),

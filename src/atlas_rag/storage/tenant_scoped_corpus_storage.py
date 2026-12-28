@@ -9,7 +9,7 @@ is touched.
 
 from __future__ import annotations
 
-from typing import IO, TYPE_CHECKING
+from typing import TYPE_CHECKING
 
 from atlas_rag.storage.corpus_storage import CorpusStorageError
 
@@ -39,12 +39,22 @@ def page_raster_relative_path(document_id: str, page_number: int) -> str:
         CorpusStorageError: ``document_id`` is empty or carries an unsafe path
             segment, or ``page_number`` is below 1.
     """
+    if page_number < 1:
+        raise CorpusStorageError(f"page numbers start at 1, got {page_number}")
+    return f"{page_raster_relative_folder(document_id)}/page_{page_number:03d}.png"
+
+
+def page_raster_relative_folder(document_id: str) -> str:
+    """Return the relative folder of a document's page images: ``pages/<document_id>``.
+
+    Raises:
+        CorpusStorageError: ``document_id`` is empty or carries an unsafe path
+            segment.
+    """
     segments = _segments(document_id)
     if not document_id.strip() or _has_unsafe_segment(segments):
         raise CorpusStorageError(f"invalid document_id for a page raster: {document_id!r}")
-    if page_number < 1:
-        raise CorpusStorageError(f"page numbers start at 1, got {page_number}")
-    return f"pages/{'/'.join(segments)}/page_{page_number:03d}.png"
+    return f"pages/{'/'.join(segments)}"
 
 
 class TenantScopedCorpusStorage:
@@ -102,11 +112,11 @@ class TenantScopedCorpusStorage:
     def read_bytes(self, key: str) -> bytes:
         return self._storage.read_bytes(self._own(key))
 
-    def open_stream(self, key: str) -> IO[bytes]:
-        return self._storage.open_stream(self._own(key))
-
     def write_bytes(self, key: str, data: bytes) -> None:
         self._storage.write_bytes(self._own(key), data)
 
     def delete(self, key: str) -> None:
         self._storage.delete(self._own(key))
+
+    def delete_prefix(self, prefix: str) -> None:
+        self._storage.delete_prefix(self._own(prefix))

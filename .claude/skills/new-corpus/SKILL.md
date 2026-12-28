@@ -27,7 +27,7 @@ Ask, one question at a time:
 
 Count the files by extension (`find <folder> -type f | sed 's/.*\.//' | sort | uniq -c`)
 and the PDF pages if `pdfinfo` is available. Report the count, and which files
-Atlas will skip (it reads PDF, DOC and DOCX, PPTX, XLSX and XLSM, CSV and TSV,
+Atlas will skip (it reads PDF, DOCX, DOC when LibreOffice is installed, PPTX, XLSX and XLSM, CSV and TSV,
 HTML, Markdown, text, `.eml`, PNG and JPEG; not `.msg`, and not the
 attachments of an e-mail).
 

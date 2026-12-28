@@ -57,7 +57,11 @@ class _Text(HTMLParser):
         self._hidden = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:  # noqa: ARG002
-        if tag in _HIDDEN:
+        if tag == "body":
+            # Nothing above the body hides it: a head that was never closed
+            # would otherwise swallow the whole message.
+            self._hidden = 0
+        elif tag in _HIDDEN:
             self._hidden += 1
         elif tag in _BREAKING:
             self.parts.append("\n")
@@ -106,16 +110,22 @@ def read_eml(path: Path) -> Email:
     if not any(message.get(name) for name in ("From", "Subject", "Date", "To")):
         raise EmailError(f"{path.name} has none of the From, To, Subject, Date headers")
 
-    part = message.get_body(preferencelist=("plain", "html"))
+    # Plain text first, then HTML: some mailers send an empty text part beside
+    # the HTML one that holds the message.
     body = ""
-    if part is not None:
+    for subtype in ("plain", "html"):
+        part = message.get_body(preferencelist=(subtype,))
+        if part is None:
+            continue
         try:
             content = part.get_content()
         except (LookupError, UnicodeDecodeError):
             # Undeclared or wrong charset: Windows-1252 is what such mail is.
             raw = part.get_payload(decode=True)
             content = raw.decode("cp1252", errors="replace") if isinstance(raw, bytes) else ""
-        body = html_to_text(content) if part.get_content_subtype() == "html" else content
+        body = html_to_text(content) if subtype == "html" else content
+        if body.strip():
+            break
     attachments = [name for a in message.iter_attachments() if (name := a.get_filename())]
 
     def header(name: str) -> str:

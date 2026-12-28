@@ -27,6 +27,7 @@ import unicodedata
 from typing import TYPE_CHECKING, Any
 
 from atlas_rag.utils.logging import get_logger
+from atlas_rag.utils.page_frame import upright_box
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -280,15 +281,21 @@ def ocr_bands(path: Path, page_numbers: list[int]) -> dict[int, str]:
         for number in page_numbers:
             page = document[number - 1]
             textpage = page.get_textpage()
-            # (left, bottom, right, top) in points, origin at the bottom left.
+            width, height = page.get_size()
+            rotation = page.get_rotation()
+            # (left, bottom, right, top) in points, origin at the bottom left
+            # of the page as shown: the band is cropped from its image.
             rects = first_lines(
-                [textpage.get_rect(i) for i in range(textpage.count_rects())], BAND_LINES
+                [
+                    upright_box(textpage.get_rect(i), (width, height), rotation)
+                    for i in range(textpage.count_rects())
+                ],
+                BAND_LINES,
             )
             textpage.close()
             if not rects:
                 page.close()
                 continue
-            width, height = page.get_size()
             left = max(0.0, min(r[0] for r in rects) - _BAND_MARGIN_PT)
             right = min(width, max(r[2] for r in rects) + _BAND_MARGIN_PT)
             top = max(0.0, height - max(r[3] for r in rects) - _BAND_MARGIN_PT)
@@ -304,13 +311,13 @@ def ocr_bands(path: Path, page_numbers: list[int]) -> dict[int, str]:
 
 def ocr_pages(path: Path, page_numbers: list[int]) -> dict[int, str]:
     """Re-read ``page_numbers`` of ``path`` from their pixels, ignoring the text layer."""
-    from atlas_rag.ingestion.parser import _build_converter
+    from atlas_rag.ingestion.parser import _build_converter, export_markdown
 
     converter = _build_converter(force_full_page_ocr=True)
     texts: dict[int, str] = {}
     for number in page_numbers:
         document = converter.convert(str(path), page_range=(number, number)).document
-        texts[number] = document.export_to_markdown(page_no=number)
+        texts[number] = export_markdown(document, page_no=number)
     return texts
 
 

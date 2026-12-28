@@ -15,8 +15,8 @@ from atlas_rag.mcp.server import tool_definitions
 
 @pytest.mark.parametrize("spec", PROMPTS, ids=lambda spec: spec.name)
 def test_a_template_uses_exactly_its_declared_arguments(spec: object) -> None:
-    fields = {name for _, name, _, _ in string.Formatter().parse(spec.template) if name}  # type: ignore[attr-defined]
-    assert fields == {argument.name for argument in spec.arguments}  # type: ignore[attr-defined]
+    fields = {name for _, name, _, _ in string.Formatter().parse(spec.template) if name}
+    assert fields == {argument.name for argument in spec.arguments}
 
 
 def test_prompts_only_name_tools_the_server_has() -> None:
@@ -58,7 +58,7 @@ def test_an_unknown_prompt_is_a_key_error() -> None:
 
 
 def test_house_rules_drop_comments_and_stop_at_a_full_line(tmp_path: object) -> None:
-    path = tmp_path / "rules.md"  # type: ignore[operator]
+    path = tmp_path / "rules.md"
     lines = [f"- rule number {index} " + "x" * 80 for index in range(100)]
     path.write_text("<!-- note\nto self -->\n" + "\n".join(lines), encoding="utf-8")
     rules = load_house_rules(str(path))
@@ -69,4 +69,4 @@ def test_house_rules_drop_comments_and_stop_at_a_full_line(tmp_path: object) -> 
 
 def test_no_file_means_no_rules(tmp_path: object) -> None:
     assert load_house_rules("") == ""
-    assert load_house_rules(str(tmp_path / "absent.md")) == ""  # type: ignore[operator]
+    assert load_house_rules(str(tmp_path / "absent.md")) == ""

@@ -1,3 +1,7 @@
 """Atlas RAG: ingestion and retrieval over industrial documents, served over MCP."""
 
-__version__ = "0.1.0"
+from importlib.metadata import version
+
+#: Read from the installed distribution: ``pyproject.toml`` is the one place
+#: where the version is written.
+__version__ = version("atlas-industrial-rag")

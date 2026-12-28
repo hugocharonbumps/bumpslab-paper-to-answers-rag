@@ -26,9 +26,13 @@ class Settings(BaseSettings):
     )
 
     # --- Parsing ---------------------------------------------------------
-    #: Engine that reads PDFs: ``docling``, ``mineru``, or a name registered
-    #: with ``atlas_rag.ingestion.parser.register_pdf_engine``.
+    #: Engine that reads PDFs: ``docling`` or ``mineru``.
     pdf_engine: str = "docling"
+
+    #: Seconds a document may take to parse before it fails. Ingestions run
+    #: one at a time, so a parse that hangs blocks the next ones. 0 waits
+    #: for as long as it takes.
+    ingestion_parse_timeout_s: int = 3600
 
     # --- Embeddings ------------------------------------------------------
     #: ``cohere``, ``local`` (sentence-transformers) or ``openai_compatible``.
@@ -92,6 +96,15 @@ class Settings(BaseSettings):
     qdrant_url: str = "embedded:./qdrant_data"
     qdrant_api_key: SecretStr = Field(default=SecretStr(""))
     qdrant_collection: str = "atlas_docs"
+
+    # --- Process ---------------------------------------------------------
+    #: Secret every HTTP call sends as ``Authorization: Bearer <key>``. Empty
+    #: leaves the API open, which ``atlas serve`` only allows on localhost.
+    atlas_api_key: SecretStr = Field(default=SecretStr(""))
+    #: Tenant the process works in. Empty selects ``default_tenant_id``.
+    atlas_tenant_id: str = ""
+    #: Document catalogue. A PostgreSQL URL needs the ``postgres`` extra.
+    database_url: str = "sqlite+aiosqlite:///./atlas_data/atlas.db"
 
     # --- Tenancy and files -----------------------------------------------
     #: The tenant served when none is named.
